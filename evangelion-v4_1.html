@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>EVA — Neon Genesis Evangelion</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── THEME SYSTEM ── */
+:root{
+  --ac1:#c0392b;--ac2:#e74c3c;--adim:rgba(192,57,43,.14);
+  --f:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --nav:58px;--r:8px;
+}
+/* DARK theme (default) */
+body{
+  --bg:#080809;--s1:#0d0d0f;--s2:#131316;--s3:#1a1a1f;--s4:#222228;--s5:#2c2c35;
+  --line:rgba(255,255,255,.06);--line2:rgba(255,255,255,.11);--line3:rgba(255,255,255,.18);
+  --t1:#f0f0f5;--t2:#7a7a90;--t3:#3a3a50;
+  --hero-grad-rgb:8,8,9;
+  --nav-bg:rgba(8,8,9,.9);
+}
+/* LIGHT theme */
+body.theme-light{
+  --bg:#f4f4f7;--s1:#ffffff;--s2:#f0f0f4;--s3:#e8e8ee;--s4:#dcdce8;--s5:#c8c8d8;
+  --line:rgba(0,0,0,.07);--line2:rgba(0,0,0,.13);--line3:rgba(0,0,0,.22);
+  --t1:#0e0e14;--t2:#555568;--t3:#aaaabc;
+  --hero-grad-rgb:244,244,247;
+  --nav-bg:rgba(244,244,247,.92);
+}
+/* ACCENT: blue */
+body[data-accent="blue"]{ --ac1:#1d4ed8;--ac2:#3b82f6;--adim:rgba(29,78,216,.13);}
+/* ACCENT: purple */
+body[data-accent="purple"]{ --ac1:#7c3aed;--ac2:#a855f7;--adim:rgba(124,58,237,.13);}
+/* ACCENT: orange */
+body[data-accent="orange"]{ --ac1:#c2410c;--ac2:#f97316;--adim:rgba(194,65,12,.13);}
+/* ACCENT: red (default) */
+body[data-accent="red"]{ --ac1:#c0392b;--ac2:#e74c3c;--adim:rgba(192,57,43,.14);}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);}
+body{font-family:var(--f);color:var(--t1);font-size:14px;line-height:1.5;overflow-x:hidden;transition:background .2s,color .2s;}
+button{font-family:var(--f);cursor:pointer;border:none;background:none;outline:none;}
+input,textarea,select{font-family:var(--f);outline:none;}
+img{display:block;max-width:100%;}
+a{color:inherit;text-decoration:none;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--s5);border-radius:2px;}
+
+/* ── NAV ── */
+#nav{
+  position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:900;
+  display:flex;align-items:center;padding:0 32px;
+  border-bottom:1px solid var(--line);
+  background:var(--nav-bg);backdrop-filter:blur(16px);
+  transition:background .2s;
+}
+.logo{font-size:15px;font-weight:600;margin-right:32px;cursor:pointer;color:var(--t1);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.logo-mark{width:26px;height:26px;background:var(--ac1);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0;transition:background .2s;}
+.logo-name{display:flex;flex-direction:column;}
+.logo-main{font-size:13px;font-weight:600;line-height:1;letter-spacing:.08em;text-transform:uppercase;}
+.logo-sub{font-size:9px;font-weight:400;color:var(--t3);letter-spacing:.12em;text-transform:uppercase;line-height:1;margin-top:3px;}
+.nav-links{display:flex;align-items:center;gap:1px;flex:1;}
+.nl{padding:6px 12px;border-radius:var(--r);font-size:13px;color:var(--t2);cursor:pointer;transition:color .15s;}
+.nl:hover{color:var(--t1);}
+.nl.on{color:var(--t1);}
+#nav-r{display:flex;align-items:center;gap:8px;}
+.nav-search{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:var(--r);background:var(--s2);border:1px solid var(--line);color:var(--t2);font-size:12px;cursor:pointer;transition:border-color .15s;}
+.nav-search:hover{border-color:var(--line2);}
+.nav-search kbd{font-family:var(--mono);font-size:10px;color:var(--t3);}
+.admin-btn{padding:6px 14px;border-radius:var(--r);font-size:12px;font-weight:500;background:var(--s3);border:1px solid var(--line);color:var(--t2);transition:all .15s;display:none;}
+.admin-btn:hover{color:var(--t1);}
+.admin-btn.show{display:block;}
+.settings-btn{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--r);background:var(--s2);border:1px solid var(--line);color:var(--t2);cursor:pointer;font-size:14px;transition:all .15s;}
+.settings-btn:hover{color:var(--t1);}
+
+/* mobile */
+#mob-btn{display:none;width:34px;height:34px;border-radius:var(--r);background:var(--s2);border:1px solid var(--line);font-size:16px;align-items:center;justify-content:center;cursor:pointer;}
+#mob-menu{position:fixed;top:var(--nav);left:0;right:0;bottom:0;background:var(--bg);z-index:850;padding:16px;flex-direction:column;gap:2px;overflow-y:auto;display:none;}
+#mob-menu.open{display:flex;}
+.mob-item{padding:13px 14px;border-radius:var(--r);font-size:14px;font-weight:500;color:var(--t2);cursor:pointer;transition:all .15s;}
+.mob-item:hover,.mob-item.on{color:var(--t1);background:var(--s2);}
+
+/* ── SEARCH ── */
+#search-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;display:none;justify-content:center;padding-top:80px;}
+#search-overlay.open{display:flex;}
+.search-box{width:580px;max-width:94vw;}
+.s-inp-wrap{display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--line2);border-radius:var(--r);padding:12px 16px;margin-bottom:8px;}
+.s-inp-wrap input{flex:1;background:none;border:none;color:var(--t1);font-size:16px;font-weight:300;}
+.s-inp-wrap input::placeholder{color:var(--t3);}
+.s-results{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;}
+.s-item{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;transition:background .12s;border-bottom:1px solid var(--line);}
+.s-item:last-child{border-bottom:none;}
+.s-item:hover{background:var(--s2);}
+.s-thumb{width:36px;height:50px;border-radius:5px;background:var(--s3);overflow:hidden;flex-shrink:0;}
+.s-thumb img{width:100%;height:100%;object-fit:cover;}
+.s-title{font-size:13px;font-weight:500;}
+.s-sub{font-size:11px;color:var(--t3);margin-top:1px;}
+.s-tag{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--adim);color:var(--ac2);font-weight:500;margin-left:auto;flex-shrink:0;}
+
+/* ── VIEWS ── */
+#page{padding-top:var(--nav);}
+.view{display:none;}
+.view.on{display:block;animation:vfade .2s ease;}
+@keyframes vfade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+/* ── HERO ── */
+.hero{position:relative;height:540px;overflow:hidden;display:flex;align-items:flex-end;}
+.hero-bg-img{position:absolute;inset:-20px;background-size:cover;background-position:center 20%;filter:blur(8px) brightness(.18) saturate(1.6);transform:scale(1.05);}
+.theme-light .hero-bg-img{filter:blur(8px) brightness(.28) saturate(1.4);}
+.hero-grad{position:absolute;inset:0;background:linear-gradient(105deg,rgba(var(--hero-grad-rgb),.98) 0%,rgba(var(--hero-grad-rgb),.7) 50%,rgba(var(--hero-grad-rgb),.1) 100%),linear-gradient(to top,rgba(var(--hero-grad-rgb),1) 0%,transparent 40%);}
+.hero-inner{position:relative;z-index:2;display:flex;gap:40px;align-items:flex-end;padding:0 60px 56px;width:100%;}
+.hero-poster{width:168px;height:238px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--s3);box-shadow:0 24px 64px rgba(0,0,0,.6);border:1px solid var(--line);}
+.hero-poster img{width:100%;height:100%;object-fit:cover;}
+.hero-content{flex:1;padding-bottom:4px;}
+.hero-label{font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--ac2);margin-bottom:10px;}
+.hero-title{font-size:50px;font-weight:300;line-height:1.05;letter-spacing:-.02em;color:#fff;margin-bottom:4px;}
+.theme-light .hero-title{color:var(--t1);}
+.hero-title strong{font-weight:600;}
+.hero-jp{font-size:12px;color:var(--t3);letter-spacing:.08em;margin-bottom:14px;}
+.hero-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px;}
+.htag{font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--line2);color:var(--t2);}
+.hero-desc{font-size:13px;color:var(--t2);line-height:1.75;max-width:500px;margin-bottom:22px;font-weight:300;}
+.hero-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.hbtn{padding:9px 20px;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;}
+.hbtn.p{background:var(--ac1);color:#fff;box-shadow:0 4px 20px rgba(0,0,0,.3);}
+.hbtn.p:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.hbtn.s{background:var(--s3);border:1px solid var(--line);color:var(--t2);}
+.hbtn.s:hover{color:var(--t1);border-color:var(--line2);}
+.hero-nums{display:flex;gap:28px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line);}
+.hnum-v{font-size:22px;font-weight:600;font-family:var(--mono);color:var(--t1);}
+.hnum-l{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-top:2px;}
+
+/* ── SECTION ── */
+.section{padding:48px 60px;}
+.section.alt{background:var(--s1);border-top:1px solid var(--line);}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:28px;}
+.sec-title{font-size:18px;font-weight:500;letter-spacing:-.02em;}
+.sec-count{font-size:12px;color:var(--t3);font-family:var(--mono);}
+.sec-link{margin-left:auto;font-size:12px;color:var(--t2);cursor:pointer;transition:color .15s;}
+.sec-link:hover{color:var(--t1);}
+
+/* ── EP LIST ── */
+.ep-list{display:flex;flex-direction:column;gap:1px;}
+.ep-row{display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line);cursor:pointer;transition:border-color .15s;margin-bottom:3px;}
+.ep-row:hover{border-color:var(--line2);}
+.ep-n{font-family:var(--mono);font-size:11px;color:var(--t3);width:28px;flex-shrink:0;}
+.ep-thumb{width:80px;height:46px;border-radius:6px;background:var(--s3);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--t3);}
+.ep-thumb img{width:100%;height:100%;object-fit:cover;}
+.ep-body{flex:1;min-width:0;}
+.ep-t{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ep-e{font-size:11px;color:var(--t3);margin-top:2px;}
+.ep-d{font-family:var(--mono);font-size:11px;color:var(--t3);flex-shrink:0;}
+.ep-film-badge{font-size:10px;padding:2px 8px;border-radius:4px;background:var(--adim);color:var(--ac2);font-weight:500;flex-shrink:0;}
+
+/* ── CHAR GRID ── */
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;}
+.char-card{background:var(--s1);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .18s;}
+.char-card:hover{border-color:var(--line2);}
+.char-img{width:100%;aspect-ratio:.74;background:var(--s3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--t3);position:relative;}
+.char-img img{width:100%;height:100%;object-fit:cover;transition:transform .3s;}
+.char-card:hover .char-img img{transform:scale(1.04);}
+.char-role-badge{position:absolute;top:8px;left:8px;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:4px;}
+.rb-main{background:rgba(var(--ac1-rgb, 192,57,43),.85);background:var(--ac1);color:#fff;opacity:.9;}
+.rb-sup{background:rgba(0,0,0,.55);color:var(--t2);border:1px solid var(--line2);}
+.char-info{padding:10px 12px 13px;}
+.char-name{font-size:13px;font-weight:500;margin-bottom:2px;}
+.char-unit{font-size:11px;color:var(--t3);}
+
+/* ── CHAR DETAIL ── */
+.char-det-hero{display:flex;gap:36px;padding:48px 60px;background:var(--s1);border-bottom:1px solid var(--line);}
+.char-det-img{width:152px;height:215px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--s3);border:1px solid var(--line);}
+.char-det-img img{width:100%;height:100%;object-fit:cover;}
+.char-det-inf{flex:1;padding-top:4px;}
+.char-det-role{font-size:10px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--ac2);margin-bottom:8px;}
+.char-det-name{font-size:36px;font-weight:300;letter-spacing:-.02em;line-height:1.1;margin-bottom:4px;}
+.char-det-jp{font-size:12px;color:var(--t3);margin-bottom:16px;letter-spacing:.06em;}
+.char-det-desc{font-size:13px;color:var(--t2);line-height:1.8;max-width:600px;font-weight:300;}
+.char-det-stats{display:flex;gap:24px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line);}
+.cds{display:flex;flex-direction:column;gap:3px;}
+.cds-v{font-size:13px;font-weight:500;}
+.cds-l{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;}
+
+/* ── GALLERY ── */
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;}
+.gal-item{border-radius:8px;overflow:hidden;aspect-ratio:16/10;background:var(--s3);cursor:zoom-in;}
+.gal-item img{width:100%;height:100%;object-fit:cover;transition:transform .3s;}
+.gal-item:hover img{transform:scale(1.05);}
+
+/* ── NEWS ── */
+.news-list{display:flex;flex-direction:column;gap:10px;}
+.news-card{display:flex;background:var(--s1);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .15s;}
+.news-card:hover{border-color:var(--line2);}
+.news-thumb{width:180px;flex-shrink:0;background:var(--s3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--t3);}
+.news-thumb img{width:100%;height:100%;object-fit:cover;}
+.news-body{padding:16px 20px;flex:1;min-width:0;}
+.news-tag{display:inline-block;font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:4px;margin-bottom:9px;}
+.news-tag.t-news{background:rgba(59,130,246,.14);color:#60a5fa;}
+.news-tag.t-release{background:rgba(34,197,94,.14);color:#4ade80;}
+.news-tag.t-review{background:rgba(245,158,11,.14);color:#fbbf24;}
+.news-tag.t-event{background:var(--adim);color:var(--ac2);}
+.news-title{font-size:16px;font-weight:500;letter-spacing:-.01em;margin-bottom:7px;line-height:1.3;}
+.news-excerpt{font-size:12px;color:var(--t2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:300;}
+.news-meta{font-size:11px;color:var(--t3);margin-top:10px;font-family:var(--mono);}
+
+/* ── NEWS DETAIL ── */
+.news-det-hero{padding:52px 60px 36px;background:var(--s1);border-bottom:1px solid var(--line);}
+.news-det-tag-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.news-det-title{font-size:36px;font-weight:300;letter-spacing:-.02em;line-height:1.2;max-width:720px;margin-bottom:10px;}
+.news-det-meta{font-size:11px;color:var(--t3);font-family:var(--mono);}
+.news-det-body{padding:36px 60px;max-width:800px;}
+.news-det-img{width:100%;border-radius:10px;margin-bottom:24px;overflow:hidden;border:1px solid var(--line);}
+.news-det-img img{width:100%;display:block;}
+.news-det-text{font-size:14px;color:var(--t2);line-height:1.85;font-weight:300;}
+.news-det-text p{margin-bottom:14px;}
+
+/* ── INFO BOX ── */
+.info-layout{display:grid;grid-template-columns:1fr 280px;gap:24px;}
+.info-box{background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:12px;}
+.info-box-title{font-size:10px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--t3);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line);}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ir{background:var(--s2);border-radius:6px;padding:9px 12px;}
+.ir-l{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);margin-bottom:3px;}
+.ir-v{font-size:12px;font-weight:500;}
+.score-num{font-family:var(--mono);font-size:48px;font-weight:500;color:var(--t1);line-height:1;text-align:center;padding:12px 0 6px;}
+.score-label{font-size:10px;color:var(--t3);text-align:center;letter-spacing:.1em;text-transform:uppercase;}
+
+/* ── BACK BAR ── */
+.back-bar{display:flex;align-items:center;gap:8px;padding:10px 60px;background:var(--s1);border-bottom:1px solid var(--line);}
+.back{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--r);background:var(--s2);border:1px solid var(--line);color:var(--t2);font-size:12px;cursor:pointer;transition:all .15s;}
+.back:hover{color:var(--t1);}
+
+/* ── TABS ── */
+.tabs-row{display:flex;border-bottom:1px solid var(--line);margin-bottom:28px;}
+.tab{padding:9px 18px;font-size:13px;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;}
+.tab:hover{color:var(--t1);}
+.tab.on{color:var(--t1);border-bottom-color:var(--ac2);}
+
+/* ── SETTINGS PANEL ── */
+#settings-panel{
+  position:fixed;top:var(--nav);right:0;bottom:0;width:300px;
+  background:var(--s1);border-left:1px solid var(--line);
+  z-index:800;transform:translateX(100%);transition:transform .25s cubic-bezier(.22,1,.36,1);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+#settings-panel.open{transform:none;}
+.sp-head{padding:20px 20px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.sp-title{font-size:14px;font-weight:600;}
+.sp-close{width:28px;height:28px;border-radius:6px;background:var(--s2);border:1px solid var(--line);color:var(--t2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;}
+.sp-body{padding:18px 20px;overflow-y:auto;flex:1;}
+.sp-section{margin-bottom:22px;}
+.sp-section-title{font-size:9px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);margin-bottom:12px;}
+
+/* Theme buttons */
+.theme-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.theme-btn{padding:10px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--s2);cursor:pointer;text-align:center;transition:all .15s;}
+.theme-btn:hover{border-color:var(--line2);}
+.theme-btn.on{border-color:var(--ac2);background:var(--adim);}
+.theme-btn-preview{height:28px;border-radius:5px;margin-bottom:6px;overflow:hidden;display:flex;}
+.tp-dark{flex:1;background:#0e0e12;}
+.tp-light{flex:1;background:#f0f0f5;}
+.theme-btn-label{font-size:11px;font-weight:500;color:var(--t2);}
+.theme-btn.on .theme-btn-label{color:var(--ac2);}
+
+/* Accent buttons */
+.accent-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.accent-btn{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .18s;flex-shrink:0;}
+.accent-btn:hover,.accent-btn.on{border-color:var(--t2);transform:scale(1.12);}
+.accent-btn.on{border-color:var(--t1);}
+
+/* ═══════════════════════════════════
+   ADMIN PANEL
+═══════════════════════════════════ */
+#v-admin.on{display:block;}
+.adm-wrap{display:flex;min-height:calc(100vh - var(--nav));}
+.adm-side{width:220px;flex-shrink:0;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:2px;background:var(--s1);}
+.adm-side-title{font-size:9px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);padding:0 10px;margin-bottom:8px;margin-top:6px;}
+.adm-side-title:first-child{margin-top:0;}
+.adm-nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);font-size:13px;color:var(--t2);cursor:pointer;transition:all .15s;}
+.adm-nav:hover{color:var(--t1);background:var(--s2);}
+.adm-nav.on{color:var(--t1);background:var(--s3);}
+.adm-nav-ic{font-size:15px;width:20px;text-align:center;flex-shrink:0;}
+.adm-sep{height:1px;background:var(--line);margin:8px 0;}
+.adm-content{flex:1;padding:28px 36px;overflow-y:auto;}
+.adm-head{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
+.adm-title{font-size:18px;font-weight:500;letter-spacing:-.02em;}
+
+/* forms */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-row{display:flex;flex-direction:column;gap:5px;}
+.form-row.full{grid-column:1/-1;}
+.form-label{font-size:11px;font-weight:500;color:var(--t2);}
+.form-inp{background:var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;color:var(--t1);font-size:13px;transition:border-color .15s;width:100%;}
+.form-inp:focus{border-color:var(--line2);}
+.form-inp::placeholder{color:var(--t3);}
+textarea.form-inp{min-height:80px;resize:vertical;line-height:1.6;}
+select.form-inp option{background:var(--s2);}
+
+/* image upload widget */
+.img-upload-wrap{display:flex;gap:10px;align-items:flex-start;}
+.img-preview{width:80px;height:110px;border-radius:var(--r);background:var(--s3);border:1px solid var(--line);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--t3);cursor:pointer;transition:border-color .15s;position:relative;}
+.img-preview.wide{width:140px;height:80px;}
+.img-preview:hover{border-color:var(--line2);}
+.img-preview img{width:100%;height:100%;object-fit:cover;}
+.img-preview-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;font-size:13px;color:#fff;font-weight:500;}
+.img-preview:hover .img-preview-overlay{opacity:1;}
+.img-upload-right{flex:1;display:flex;flex-direction:column;gap:6px;}
+.img-upload-hint{font-size:10px;color:var(--t3);line-height:1.5;}
+
+.btn{padding:8px 18px;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;}
+.btn.p{background:var(--ac1);color:#fff;}
+.btn.p:hover{filter:brightness(1.1);}
+.btn.s{background:var(--s3);border:1px solid var(--line);color:var(--t2);}
+.btn.s:hover{color:var(--t1);}
+.btn.d{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);color:#ef4444;}
+.btn.d:hover{background:rgba(239,68,68,.2);}
+.btn-row{display:flex;gap:8px;margin-top:16px;}
+
+.adm-list{display:flex;flex-direction:column;gap:4px;}
+.adm-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r);background:var(--s1);border:1px solid var(--line);transition:border-color .15s;}
+.adm-item:hover{border-color:var(--line2);}
+.adm-item-thumb{width:36px;height:50px;border-radius:5px;background:var(--s3);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.adm-item-thumb img{width:100%;height:100%;object-fit:cover;}
+.adm-item-info{flex:1;min-width:0;}
+.adm-item-title{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.adm-item-sub{font-size:11px;color:var(--t3);margin-top:1px;}
+.adm-item-actions{display:flex;gap:5px;flex-shrink:0;}
+.ia{padding:5px 10px;border-radius:6px;font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;}
+.ia.e{background:var(--s3);border:1px solid var(--line);color:var(--t2);}
+.ia.e:hover{color:var(--t1);}
+.ia.d{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.15);color:#ef4444;}
+.ia.d:hover{background:rgba(239,68,68,.2);}
+.adm-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.adm-top-title{font-size:14px;font-weight:500;}
+.adm-top-count{font-size:12px;color:var(--t3);font-family:var(--mono);}
+.editor-panel{background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin-bottom:16px;}
+.editor-title{font-size:14px;font-weight:500;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.editor-title span{font-size:12px;font-weight:400;color:var(--t3);}
+
+/* ── LIGHTBOX ── */
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:1200;display:none;align-items:center;justify-content:center;cursor:zoom-out;}
+#lb.open{display:flex;}
+#lb-x{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+#lb img{max-width:90vw;max-height:86vh;border-radius:8px;}
+
+/* ── TOAST ── */
+#ta{position:fixed;bottom:20px;right:20px;z-index:2000;display:flex;flex-direction:column;gap:6px;}
+.toast{padding:10px 16px;border-radius:var(--r);font-size:13px;color:#fff;animation:tin .2s ease;transition:opacity .3s;}
+.toast.i{background:var(--s4);border:1px solid var(--line2);color:var(--t1);}
+.toast.s{background:rgba(22,163,74,.9);}
+.toast.e{background:rgba(192,57,43,.9);}
+@keyframes tin{from{opacity:0;transform:translateX(14px);}to{opacity:1;transform:none;}}
+
+/* ══════════════════════════════════
+   VIDEO PLAYER MODAL
+══════════════════════════════════ */
+#videoModal{
+  display:none;position:fixed;inset:0;z-index:1500;
+  flex-direction:column;background:rgba(0,0,0,.96);
+  backdrop-filter:blur(10px);
+}
+#videoModal.open{display:flex;}
+.vm-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.08);
+  flex-shrink:0;
+}
+.vm-title{font-size:14px;font-weight:500;color:#f0f0f5;letter-spacing:-.01em;}
+.vm-close{
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(255,255,255,.1);color:#fff;font-size:15px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background .15s;border:1px solid rgba(255,255,255,.12);
+}
+.vm-close:hover{background:var(--ac1);}
+.vm-wrap{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:0;min-height:0;
+}
+#vmFrame{
+  width:100%;height:100%;border:none;
+}
+.vm-no-video{
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  color:rgba(255,255,255,.3);font-size:13px;
+}
+.vm-no-video span{font-size:48px;}
+.vm-ep-nav{
+  display:flex;gap:5px;flex-wrap:wrap;padding:12px 16px;
+  border-top:1px solid rgba(255,255,255,.08);flex-shrink:0;
+  max-height:110px;overflow-y:auto;
+}
+.vm-ep-btn{
+  padding:5px 12px;border-radius:6px;font-size:11px;font-weight:500;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.6);cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.vm-ep-btn:hover:not(.disabled){background:rgba(255,255,255,.14);color:#fff;}
+.vm-ep-btn.on{background:var(--ac1);border-color:var(--ac1);color:#fff;}
+.vm-ep-btn.disabled{opacity:.35;cursor:default;}
+
+/* Watch button on ep-row */
+.ep-watch-btn{
+  padding:5px 12px;border-radius:6px;font-size:11px;font-weight:500;
+  background:var(--ac1);color:#fff;cursor:pointer;transition:all .15s;
+  flex-shrink:0;border:none;
+}
+.ep-watch-btn:hover{filter:brightness(1.15);}
+.ep-watch-btn.no-vid{
+  background:var(--s3);border:1px solid var(--line);color:var(--t3);cursor:default;
+}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  :root{--nav:54px;}
+  #nav{padding:0 16px;}
+  .logo-sub{display:none;}
+  .nav-links{display:none;}
+  #mob-btn{display:flex;}
+  .nav-search kbd{display:none;}
+  .hero{height:auto;}
+  .hero-inner{flex-direction:column;padding:18px 20px 32px;gap:16px;align-items:flex-start;}
+  .hero-poster{width:110px;height:156px;}
+  .hero-title{font-size:30px;}
+  .hero-desc{max-width:100%;}
+  .hero-nums{gap:16px;}
+  .hnum-v{font-size:18px;}
+  .section{padding:28px 20px;}
+  .back-bar{padding:10px 20px;}
+  .char-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;}
+  .gal-grid{grid-template-columns:repeat(2,1fr);}
+  .info-layout{grid-template-columns:1fr;}
+  .news-thumb{width:100px;}
+  .news-title{font-size:14px;}
+  .char-det-hero{flex-direction:column;padding:24px 20px;gap:18px;}
+  .char-det-name{font-size:26px;}
+  .char-det-stats{flex-wrap:wrap;gap:16px;}
+  .news-det-hero,.news-det-body{padding:24px 20px;}
+  .news-det-title{font-size:24px;}
+  .adm-wrap{flex-direction:column;}
+  .adm-side{width:100%;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;border-right:none;border-bottom:1px solid var(--line);}
+  .adm-side-title,.adm-sep{display:none;}
+  .adm-nav{flex-direction:column;gap:3px;padding:7px 10px;min-width:60px;text-align:center;font-size:11px;}
+  .adm-content{padding:18px 16px;}
+  .form-grid{grid-template-columns:1fr;}
+  .form-row.full{grid-column:1;}
+  #settings-panel{width:100%;border-left:none;border-top:1px solid var(--line);}
+}
+@media(max-width:480px){
+  .char-grid{grid-template-columns:repeat(2,1fr);}
+  .hero-title{font-size:24px;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo" onclick="go('home')">
+    <div class="logo-mark">N</div>
+    <div class="logo-name">
+      <div class="logo-main">EVA</div>
+      <div class="logo-sub">Neon Genesis Evangelion</div>
+    </div>
+  </div>
+  <button id="mob-btn" onclick="toggleMob()">☰</button>
+  <div class="nav-links">
+    <div class="nl on" id="nl-home" onclick="go('home')">Главная</div>
+    <div class="nl" id="nl-episodes" onclick="go('episodes')">Серии</div>
+    <div class="nl" id="nl-chars" onclick="go('chars')">Персонажи</div>
+    <div class="nl" id="nl-gallery" onclick="go('gallery')">Галерея</div>
+    <div class="nl" id="nl-news" onclick="go('news')">Новости</div>
+  </div>
+  <div id="nav-r">
+    <button class="nav-search" onclick="openSearch()">
+      <span style="font-size:14px;color:var(--t3)">⌕</span>
+      <span>Поиск</span>
+      <kbd>Ctrl+K</kbd>
+    </button>
+    <button class="admin-btn" id="admin-btn" onclick="go('admin')">Панель</button>
+    <button class="settings-btn" onclick="toggleSettings()" title="Настройки">⚙</button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div id="mob-menu">
+  <div class="mob-item on" onclick="goMob('home')">Главная</div>
+  <div class="mob-item" onclick="goMob('episodes')">Серии</div>
+  <div class="mob-item" onclick="goMob('chars')">Персонажи</div>
+  <div class="mob-item" onclick="goMob('gallery')">Галерея</div>
+  <div class="mob-item" onclick="goMob('news')">Новости</div>
+  <div id="mob-admin-item" onclick="goMob('admin')" class="mob-item" style="display:none;color:var(--ac2)">Панель администратора</div>
+  <div style="height:1px;background:var(--line);margin:8px 0;"></div>
+  <div class="mob-item" id="mob-auth-item" onclick="showAuthModal()">Войти как админ</div>
+</div>
+
+<!-- SEARCH -->
+<div id="search-overlay" onclick="soClick(event)">
+  <div class="search-box">
+    <div class="s-inp-wrap">
+      <span style="font-size:16px;color:var(--t3)">⌕</span>
+      <input id="sq" placeholder="Серии, персонажи, новости..." oninput="doSearch()" autofocus/>
+      <button onclick="closeSearch()" style="color:var(--t3);font-size:15px">✕</button>
+    </div>
+    <div class="s-results" id="sres" style="display:none"></div>
+  </div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settings-panel">
+  <div class="sp-head">
+    <div class="sp-title">Настройки</div>
+    <div class="sp-close" onclick="closeSettings()">✕</div>
+  </div>
+  <div class="sp-body">
+    <div class="sp-section">
+      <div class="sp-section-title">Тема</div>
+      <div class="theme-btns">
+        <div class="theme-btn on" id="tbtn-dark" onclick="setTheme('dark')">
+          <div class="theme-btn-preview"><div class="tp-dark" style="flex:1"></div></div>
+          <div class="theme-btn-label">Чёрная</div>
+        </div>
+        <div class="theme-btn" id="tbtn-light" onclick="setTheme('light')">
+          <div class="theme-btn-preview"><div class="tp-light" style="flex:1"></div></div>
+          <div class="theme-btn-label">Светлая</div>
+        </div>
+      </div>
+    </div>
+    <div class="sp-section">
+      <div class="sp-section-title">Акцентный цвет</div>
+      <div class="accent-btns" id="accent-btns">
+        <div class="accent-btn on" id="abtn-red" data-accent="red" onclick="setAccent('red')" style="background:#c0392b" title="Красный"></div>
+        <div class="accent-btn" id="abtn-blue" data-accent="blue" onclick="setAccent('blue')" style="background:#1d4ed8" title="Синий"></div>
+        <div class="accent-btn" id="abtn-purple" data-accent="purple" onclick="setAccent('purple')" style="background:#7c3aed" title="Фиолетовый"></div>
+        <div class="accent-btn" id="abtn-orange" data-accent="orange" onclick="setAccent('orange')" style="background:#c2410c" title="Оранжевый"></div>
+      </div>
+    </div>
+    <div class="sp-section" style="padding-top:16px;border-top:1px solid var(--line)">
+      <div class="sp-section-title">Аккаунт</div>
+      <div id="sp-auth-area"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE -->
+<div id="page">
+
+<!-- HOME -->
+<div class="view on" id="v-home">
+  <div class="hero">
+    <div class="hero-bg-img" id="hero-bg"></div>
+    <div class="hero-grad"></div>
+    <div class="hero-inner">
+      <div class="hero-poster"><img id="hero-poster-img" src="" alt="EVA"/></div>
+      <div class="hero-content">
+        <div class="hero-label" id="hero-label"></div>
+        <div class="hero-title" id="hero-title"></div>
+        <div class="hero-jp" id="hero-jp"></div>
+        <div class="hero-tags" id="hero-tags"></div>
+        <div class="hero-desc" id="hero-desc"></div>
+        <div class="hero-btns">
+          <button class="hbtn p" onclick="go('episodes')">Смотреть серии</button>
+          <button class="hbtn s" onclick="go('chars')">Персонажи</button>
+          <button class="hbtn s" onclick="go('gallery')">Галерея</button>
+        </div>
+        <div class="hero-nums">
+          <div><div class="hnum-v" id="h-eps">26</div><div class="hnum-l">Серий</div></div>
+          <div><div class="hnum-v" id="h-films">4</div><div class="hnum-l">Фильма</div></div>
+          <div><div class="hnum-v" id="h-score">9.0</div><div class="hnum-l">MAL Score</div></div>
+          <div><div class="hnum-v" id="h-studio">Gainax</div><div class="hnum-l">Студия</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section alt">
+    <div class="sec-head"><div class="sec-title">Первые серии</div><div class="sec-link" onclick="go('episodes')">Все серии →</div></div>
+    <div class="ep-list" id="home-eps"></div>
+  </div>
+  <div class="section">
+    <div class="sec-head"><div class="sec-title">Персонажи</div><div class="sec-link" onclick="go('chars')">Все →</div></div>
+    <div class="char-grid" id="home-chars"></div>
+  </div>
+  <div class="section alt">
+    <div class="sec-head"><div class="sec-title">О сериале</div></div>
+    <div class="info-layout">
+      <div>
+        <p id="home-about-text" style="font-size:13px;color:var(--t2);line-height:1.85;font-weight:300;max-width:640px;"></p>
+        <p style="font-size:13px;color:var(--t2);line-height:1.85;font-weight:300;max-width:640px;margin-top:14px">Произведение оказало колоссальное влияние на индустрию аниме. Режиссёр Хидэаки Анно вложил в сериал личный опыт депрессии, превратив историю о меха-роботах в глубокое психологическое исследование.</p>
+      </div>
+      <div>
+        <div class="info-box">
+          <div class="info-box-title">Информация</div>
+          <div class="ig">
+            <div class="ir"><div class="ir-l">Тип</div><div class="ir-v" id="inf-type">TV-сериал</div></div>
+            <div class="ir"><div class="ir-l">Серий</div><div class="ir-v" id="inf-eps">26</div></div>
+            <div class="ir"><div class="ir-l">Год</div><div class="ir-v" id="inf-yr">1995–1996</div></div>
+            <div class="ir"><div class="ir-l">Статус</div><div class="ir-v" style="color:#4ade80" id="inf-st">Завершён</div></div>
+            <div class="ir"><div class="ir-l">Студия</div><div class="ir-v" id="inf-studio">Gainax</div></div>
+            <div class="ir"><div class="ir-l">Режиссёр</div><div class="ir-v" id="inf-dir">Хидэаки Анно</div></div>
+          </div>
+        </div>
+        <div class="info-box" style="text-align:center">
+          <div class="info-box-title">Рейтинг MAL</div>
+          <div class="score-num" id="inf-score">9.0</div>
+          <div class="score-label">#17 в общем рейтинге</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EPISODES -->
+<div class="view" id="v-episodes">
+  <div class="section">
+    <div class="tabs-row">
+      <div class="tab on" id="tab-tv" onclick="setEpTab('tv',this)">TV-сериал</div>
+      <div class="tab" id="tab-films" onclick="setEpTab('films',this)">Фильмы</div>
+    </div>
+    <div class="ep-list" id="ep-grid"></div>
+  </div>
+</div>
+
+<!-- CHARS -->
+<div class="view" id="v-chars">
+  <div class="section">
+    <div class="sec-head"><div class="sec-title">Персонажи</div><div class="sec-count" id="chars-count"></div></div>
+    <div class="char-grid" id="chars-grid"></div>
+  </div>
+</div>
+
+<!-- CHAR DETAIL -->
+<div class="view" id="v-char-det"><div id="char-det-content"></div></div>
+
+<!-- GALLERY -->
+<div class="view" id="v-gallery">
+  <div class="section">
+    <div class="sec-head"><div class="sec-title">Галерея</div><div class="sec-count" id="gal-count"></div></div>
+    <div class="gal-grid" id="gal-grid"></div>
+  </div>
+</div>
+
+<!-- NEWS -->
+<div class="view" id="v-news">
+  <div class="section">
+    <div class="sec-head"><div class="sec-title">Новости</div><div class="sec-count" id="news-count"></div></div>
+    <div class="news-list" id="news-list"></div>
+  </div>
+</div>
+
+<!-- NEWS DETAIL -->
+<div class="view" id="v-news-det"><div id="news-det-content"></div></div>
+
+<!-- ADMIN -->
+<div class="view" id="v-admin">
+  <div class="adm-wrap">
+    <div class="adm-side">
+      <div class="adm-side-title">Контент</div>
+      <div class="adm-nav on" id="an-info" onclick="admGo('info',this)"><span class="adm-nav-ic">⬡</span>Аниме</div>
+      <div class="adm-nav" id="an-eps" onclick="admGo('eps',this)"><span class="adm-nav-ic">📼</span>Серии</div>
+      <div class="adm-nav" id="an-chars" onclick="admGo('chars',this)"><span class="adm-nav-ic">👤</span>Персонажи</div>
+      <div class="adm-nav" id="an-gal" onclick="admGo('gal',this)"><span class="adm-nav-ic">🖼</span>Галерея</div>
+      <div class="adm-nav" id="an-news" onclick="admGo('news',this)"><span class="adm-nav-ic">📰</span>Новости</div>
+      <div class="adm-sep"></div>
+      <div class="adm-side-title">Система</div>
+      <div class="adm-nav" onclick="admLogout()"><span class="adm-nav-ic">🚪</span>Выйти</div>
+    </div>
+    <div class="adm-content" id="adm-content"></div>
+  </div>
+</div>
+
+</div><!-- #page -->
+
+<!-- VIDEO PLAYER MODAL -->
+<div id="videoModal" onclick="if(event.target===this)closeVideoModal()">
+  <div class="vm-header">
+    <div class="vm-title" id="vmTitle">—</div>
+    <button class="vm-close" onclick="closeVideoModal()">✕</button>
+  </div>
+  <div class="vm-wrap" id="vmWrap">
+    <div class="vm-no-video" id="vmNoVideo" style="display:none"><span>▶</span>Ссылка на видео не добавлена</div>
+    <iframe id="vmFrame" src="" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" style="display:none"></iframe>
+  </div>
+  <div class="vm-ep-nav" id="vmEpNav"></div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="auth-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1100;align-items:center;justify-content:center;">
+  <div style="background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:28px 28px 24px;width:340px;max-width:94vw;">
+    <div style="font-size:15px;font-weight:600;margin-bottom:4px">Вход в панель</div>
+    <div style="font-size:12px;color:var(--t3);margin-bottom:20px">Только для администратора</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <input id="auth-login" class="form-inp" type="email" placeholder="Email"/>
+      <input id="auth-pass" class="form-inp" type="password" placeholder="Пароль"/>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn s" onclick="closeAuthModal()" style="flex:1">Отмена</button>
+      <button class="btn p" onclick="doLogin()" style="flex:1">Войти</button>
+    </div>
+    <div id="auth-err" style="font-size:11px;color:#ef4444;margin-top:8px;display:none;"></div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lb" onclick="closeLB()">
+  <div id="lb-x" onclick="closeLB()">✕</div>
+  <img id="lb-img" src="" alt=""/>
+</div>
+
+<div id="ta"></div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="fi-ep" accept="image/*" style="display:none"/>
+<input type="file" id="fi-char" accept="image/*" style="display:none"/>
+<input type="file" id="fi-news" accept="image/*" style="display:none"/>
+<input type="file" id="fi-cover" accept="image/*" style="display:none"/>
+<input type="file" id="fi-bg" accept="image/*" style="display:none"/>
+<input type="file" id="fi-gal" accept="image/*" style="display:none"/>
+
+<script>
+/* ══════════════════════════════════
+   DEFAULT DATA
+══════════════════════════════════ */
+const DEFAULT_ANIME={title:"Neon Genesis Evangelion",title_jp:"新世紀エヴァンゲリオン",studio:"Gainax",director:"Хидэаки Анно",year:"1995",year_end:"1996",type:"TV-сериал",status:"finished",score:"9.0",genres:["Меха","Психологическое","Драма","Научная фантастика"],desc:"2015 год. Организация NERV использует биороботов Евангелионов для борьбы с загадочными существами — Ангелами. 14-летний Синдзи Икари вынужден сесть в кабину Евы-01.",about:"«Нэон Дженэсис Евангелион» — знаковый меха-аниме сериал студии Gainax под руководством Хидэаки Анно. Транслировался с октября 1995 по март 1996 года и исследует темы идентичности, депрессии и человеческих связей через призму постапокалиптической войны с Ангелами.",cover:"https://cdn.myanimelist.net/images/anime/1314/108941.jpg",bg:"https://cdn.myanimelist.net/images/anime/1314/108941.jpg"};
+const DEFAULT_TV=[
+  {id:1,n:1,t:"Атака: Начало работы",en:"Angel Attack",dur:"24 мин",desc:"Синдзи Икари прибывает в Токио-3 и впервые встречается с Евой-01.",cover:"",type:"tv",videoUrl:""},
+  {id:2,n:2,t:"Незнакомец — снова",en:"The Beast",dur:"24 мин",desc:"Синдзи просыпается в медблоке NERV. Гендо требует вернуться в Еву.",cover:"",type:"tv",videoUrl:""},
+  {id:3,n:3,t:"Не стучи в небеса",en:"A Transfer",dur:"24 мин",desc:"Синдзи переезжает к Мисато. Начало школьной жизни в Токио-3.",cover:"",type:"tv",videoUrl:""},
+  {id:4,n:4,t:"Молчание Синдзи",en:"Hedgehog's Dilemma",dur:"24 мин",desc:"Синдзи думает о побеге. Парадокс ёжика — близость причиняет боль.",cover:"",type:"tv",videoUrl:""},
+  {id:5,n:5,t:"Рей — за пределом сердца",en:"Rei I",dur:"24 мин",desc:"Второй Ангел атакует. Рей получает ранения, но исполняет приказ.",cover:"",type:"tv",videoUrl:""},
+  {id:6,n:6,t:"Решимость: Джетт Алон",en:"Rei II",dur:"24 мин",desc:"Синдзи и Рей объединяются против мощнейшего Ангела. Культовая сцена.",cover:"",type:"tv",videoUrl:""},
+  {id:7,n:7,t:"Человек, создавший Бога",en:"A Human Work",dur:"24 мин",desc:"NERV против частного прототипа боевого робота. Испытание заканчивается трагедией.",cover:"",type:"tv",videoUrl:""},
+  {id:8,n:8,t:"Аска прибывает в Японию",en:"Asuka Strikes!",dur:"24 мин",desc:"Второй Дочерний — Аска Лэнгли Сорю — появляется на авианосце.",cover:"",type:"tv",videoUrl:""},
+  {id:9,n:9,t:"Момент, ценность",en:"Both of You, Dance Like You Want to Win!",dur:"24 мин",desc:"Синдзи и Аска тренируют синхронизацию против Ангела-близнеца.",cover:"",type:"tv",videoUrl:""},
+  {id:10,n:10,t:"Magma Diver",en:"Magma Diver",dur:"24 мин",desc:"Аска погружается в вулкан за Ангелом.",cover:"",type:"tv",videoUrl:""},
+  {id:11,n:11,t:"Ещё хуже: отключение",en:"The Day Tokyo-3 Stood Still",dur:"24 мин",desc:"Полное отключение электричества. Пилоты без систем управления.",cover:"",type:"tv",videoUrl:""},
+  {id:12,n:12,t:"Она сказала: Не беспокойся",en:"She said, 'Don't make others suffer'",dur:"24 мин",desc:"Атака третьего Ангела. Мисато принимает рискованное решение.",cover:"",type:"tv",videoUrl:""},
+  {id:13,n:13,t:"Ангел-захватчик",en:"Lilliputian Hitcher",dur:"24 мин",desc:"Микро-Ангел проникает в систему MAGI. Рицко борется через компьютер.",cover:"",type:"tv",videoUrl:""},
+  {id:14,n:14,t:"Рей: чистота",en:"SEELE, Throne of Souls",dur:"24 мин",desc:"Синдзи пробует Еву-00. Флэшбэки к событиям 15-летней давности.",cover:"",type:"tv",videoUrl:""},
+  {id:15,n:15,t:"Поцелуй в смерть",en:"Those women longed for the touch",dur:"24 мин",desc:"Эпизод об отношениях. Знаменитый поцелуй Аски.",cover:"",type:"tv",videoUrl:""},
+  {id:16,n:16,t:"Я / не я",en:"Splitting of the Breast",dur:"24 мин",desc:"Синдзи поглощается полем AT. Он оказывается внутри своего разума.",cover:"",type:"tv",videoUrl:""},
+  {id:17,n:17,t:"Четвёртый Дочерний",en:"Four-Letter Word",dur:"24 мин",desc:"Одноклассник Тодзи становится четвёртым пилотом. Трагические последствия.",cover:"",type:"tv",videoUrl:""},
+  {id:18,n:18,t:"Подключение",en:"Ambivalence",dur:"24 мин",desc:"Ева-03 инфицирована Ангелом. Гендо переключает на режим зверя.",cover:"",type:"tv",videoUrl:""},
+  {id:19,n:19,t:"Взрыв: финальная линия",en:"Introjection",dur:"24 мин",desc:"Синдзи уходит из NERV. Ева-01 пробуждается сама по себе.",cover:"",type:"tv",videoUrl:""},
+  {id:20,n:20,t:"Пустота",en:"WEAVING A STORY 2",dur:"24 мин",desc:"Синдзи после пробуждения Евы. Ева и пилот слились воедино.",cover:"",type:"tv",videoUrl:""},
+  {id:21,n:21,t:"Вторая тайна",en:"He was aware that he was still a child",dur:"24 мин",desc:"Флэшбэки: прошлое Мисато, Кадзи, Рицко. Тайны NERV раскрываются.",cover:"",type:"tv",videoUrl:""},
+  {id:22,n:22,t:"В центре мира",en:"Don't Be.",dur:"24 мин",desc:"Ангел разрушает психику Аски. Её самый тяжёлый эпизод.",cover:"",type:"tv",videoUrl:""},
+  {id:23,n:23,t:"Пустота Рей",en:"Rei III",dur:"24 мин",desc:"Рей жертвует собой. Её природа наконец раскрывается.",cover:"",type:"tv",videoUrl:""},
+  {id:24,n:24,t:"Последний победитель",en:"The Beginning and the End",dur:"24 мин",desc:"Каору Нагато — пятый пилот. Синдзи вынужден сделать выбор.",cover:"",type:"tv",videoUrl:""},
+  {id:25,n:25,t:"Мир, который я хочу",en:"Do you love me?",dur:"24 мин",desc:"Финал сознания. Синдзи исследует свой разум. Альтернативные реальности.",cover:"",type:"tv",videoUrl:""},
+  {id:26,n:26,t:"Мир истинного сердца",en:"Take care of yourself.",dur:"24 мин",desc:"Финал: поздравление. Синдзи делает выбор. Congratulations.",cover:"",type:"tv",videoUrl:""},
+];
+const DEFAULT_FILMS=[
+  {id:101,n:1,t:"Конец Евангелиона",en:"The End of Evangelion",dur:"87 мин",desc:"Альтернативный финал. Третий Удар. Жёсткий, сюрреальный, незабываемый.",cover:"https://cdn.myanimelist.net/images/anime/729/17mobil.jpg",type:"film",videoUrl:""},
+  {id:102,n:2,t:"Евангелион 1.11",en:"Rebuild of Evangelion: 1.11",dur:"98 мин",desc:"Первый фильм перезапуска. Параллельная история с CG и новыми сценами.",cover:"https://cdn.myanimelist.net/images/anime/4/564.jpg",type:"film",videoUrl:""},
+  {id:103,n:3,t:"Евангелион 2.22",en:"Rebuild of Evangelion: 2.22",dur:"108 мин",desc:"Второй фильм. Появляется Мари. Финал разрывает шаблон.",cover:"https://cdn.myanimelist.net/images/anime/2/29094.jpg",type:"film",videoUrl:""},
+  {id:104,n:4,t:"Евангелион 3.33",en:"Rebuild of Evangelion: 3.33",dur:"96 мин",desc:"14 лет спустя. Всё изменилось. Синдзи снова в центре событий.",cover:"https://cdn.myanimelist.net/images/anime/1035/65142.jpg",type:"film",videoUrl:""},
+];
+const DEFAULT_CHARS=[
+  {id:1,name:"Синдзи Икари",jp:"碇 シンジ",role:"main",unit:"Ева-01 · Третий Дочерний",age:"14",voice:"Мэгуми Огата",img:"https://cdn.myanimelist.net/images/characters/9/131317.jpg",desc:"14-летний мальчик, вызванный отцом в Токио-3. Интроверт, неуверенный в себе. Пилот Евы-01. Его внутренний монолог — ядро всего сериала. Борьба с изоляцией, принятием себя и человеческими связями."},
+  {id:2,name:"Рей Аянами",jp:"綾波 レイ",role:"main",unit:"Ева-00 · Первый Дочерний",age:"14",voice:"Мэгуми Хаясибара",img:"https://cdn.myanimelist.net/images/characters/10/261661.jpg",desc:"Загадочная и отстранённая первый пилот NERV. Лишена видимых эмоций. Её природа — один из главных секретов сериала."},
+  {id:3,name:"Аска Лэнгли Сорю",jp:"惣流・アスカ・ラングレー",role:"main",unit:"Ева-02 · Второй Дочерний",age:"14",voice:"Юко Миямура",img:"https://cdn.myanimelist.net/images/characters/3/91994.jpg",desc:"Горячая, самоуверенная немецко-японская пилот. Скрывает за агрессией глубокую боль из детства."},
+  {id:4,name:"Мисато Кацураги",jp:"葛城 ミサト",role:"main",unit:"Капитан операций NERV",age:"29",voice:"Котоно Мицуиси",img:"https://cdn.myanimelist.net/images/characters/4/11901.jpg",desc:"Тактик NERV, берёт Синдзи к себе жить. Внешне весёлая, внутри скрывает травму Второго Удара."},
+  {id:5,name:"Гендо Икари",jp:"碇 ゲンドо",role:"main",unit:"Командор NERV",age:"48",voice:"Фумихико Тачики",img:"https://cdn.myanimelist.net/images/characters/7/17266.jpg",desc:"Отец Синдзи и командор NERV. Холоден, манипулятивен. Его сценарий — Инструментальность Человечества."},
+  {id:6,name:"Каору Нагато",jp:"渚 カヲル",role:"support",unit:"Ева-02 · Пятый Дочерний",age:"14",voice:"Акира Исида",img:"https://cdn.myanimelist.net/images/characters/13/11180.jpg",desc:"Загадочный юноша из 24-го эпизода. Безусловно принимает Синдзи. Самый любимый персонаж фандома."},
+  {id:7,name:"Рицко Акаги",jp:"赤木 リツコ",role:"support",unit:"Директор технического отдела",age:"30",voice:"Аки Тоёсаки",img:"https://cdn.myanimelist.net/images/characters/7/17267.jpg",desc:"Научный гений, создатель MAGI. Знает больше всех об истинной природе Евангелионов."},
+  {id:8,name:"Рёдзи Кадзи",jp:"加持 リョウジ",role:"support",unit:"Агент / Инспектор",age:"30",voice:"Ясунори Мацумото",img:"https://cdn.myanimelist.net/images/characters/4/11944.jpg",desc:"Обаятельный двойной агент. Любит Мисато. Его арбузы на крыше — символ мира посреди войны."},
+];
+const DEFAULT_GALLERY=[
+  {id:1,src:"https://cdn.myanimelist.net/images/anime/1314/108941.jpg",cap:"Постер сериала"},
+  {id:2,src:"https://cdn.myanimelist.net/images/anime/729/17mobil.jpg",cap:"Конец Евангелиона"},
+  {id:3,src:"https://cdn.myanimelist.net/images/anime/4/564.jpg",cap:"Rebuild 1.11"},
+  {id:4,src:"https://cdn.myanimelist.net/images/anime/2/29094.jpg",cap:"Rebuild 2.22"},
+  {id:5,src:"https://cdn.myanimelist.net/images/anime/1035/65142.jpg",cap:"Rebuild 3.33"},
+  {id:6,src:"https://cdn.myanimelist.net/images/characters/9/131317.jpg",cap:"Синдзи Икари"},
+  {id:7,src:"https://cdn.myanimelist.net/images/characters/10/261661.jpg",cap:"Рей Аянами"},
+  {id:8,src:"https://cdn.myanimelist.net/images/characters/3/91994.jpg",cap:"Аска Лэнгли"},
+  {id:9,src:"https://cdn.myanimelist.net/images/characters/4/11901.jpg",cap:"Мисато Кацураги"},
+  {id:10,src:"https://cdn.myanimelist.net/images/characters/13/11180.jpg",cap:"Каору Нагато"},
+];
+const DEFAULT_NEWS=[
+  {id:1,tag:"news",title:"Evangelion 3.0+1.01 стал доступен на Netflix",excerpt:"Финальная часть тетралогии Rebuild of Evangelion вышла на стриминговой платформе Netflix.",body:"Финальная часть тетралогии «Rebuild of Evangelion» — «Evangelion: 3.0+1.01 Thrice Upon a Time» — была добавлена в каталог Netflix. Фильм завершает историю перезапущенной вселенной Евангелиона.",img:"https://cdn.myanimelist.net/images/anime/1035/65142.jpg",date:"15 авг 2021"},
+  {id:2,tag:"review",title:"Почему NGE до сих пор актуален спустя 30 лет",excerpt:"Разбираем, почему психологическая глубина сериала не теряет значимости в 2024 году.",body:"Нэон Дженэсис Евангелион вышел в 1995 году, но его темы — депрессия, изоляция, поиск смысла — актуальнее с каждым годом.\n\nСиндзи Икари — не типичный герой. Его история о том, что быть уязвимым — не слабость.",img:"",date:"3 янв 2025"},
+  {id:3,tag:"event",title:"Выставка Eva Store открылась в Токио",excerpt:"Официальный магазин Евангелиона открыл временную выставку в Акихабаре.",body:"В Токио открылась временная экспозиция, посвящённая 30-летию NGE. Оригинальные эскизы, ключевые кадры и экипировка персонажей.",img:"",date:"10 окт 2024"},
+];
+
+
+/* Админка */
+const ADMIN_EMAIL='lebedstas51@gmail.com';
+const ADMIN_PASS='12345';
+
+/* ══════════════════════════════════
+   STATE
+══════════════════════════════════ */
+function ls(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}}
+function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+let S={
+  anime:ls('eva_anime',DEFAULT_ANIME),
+  tv:ls('eva_tv',DEFAULT_TV),
+  films:ls('eva_films',DEFAULT_FILMS),
+  chars:ls('eva_chars',DEFAULT_CHARS),
+  gallery:ls('eva_gallery',DEFAULT_GALLERY),
+  news:ls('eva_news',DEFAULT_NEWS),
+  isAdmin:false,
+  curView:'home',
+  epTab:'tv',
+  admTab:'info',
+  _epAdmTab:'tv',
+  theme:ls('eva_theme','dark'),
+  accent:ls('eva_accent','red'),
+};
+
+function saveAll(){
+  lss('eva_anime',S.anime);lss('eva_tv',S.tv);lss('eva_films',S.films);
+  lss('eva_chars',S.chars);lss('eva_gallery',S.gallery);lss('eva_news',S.news);
+}
+
+/* ── IMAGE TO BASE64 ── */
+function fileToB64(file){
+  return new Promise(r=>{
+    const fr=new FileReader();
+    fr.onload=e=>r(e.target.result);
+    fr.readAsDataURL(file);
+  });
+}
+
+// Bind file inputs
+function bindFileInput(inputId,onResult){
+  const el=document.getElementById(inputId);
+  el.onchange=async()=>{
+    if(!el.files[0]) return;
+    const b64=await fileToB64(el.files[0]);
+    onResult(b64);
+    el.value='';
+  };
+}
+
+/* ══════════════════════════════════
+   THEME & ACCENT
+══════════════════════════════════ */
+function applyTheme(theme){
+  S.theme=theme;
+  document.body.classList.toggle('theme-light',theme==='light');
+  lss('eva_theme',theme);
+  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('on'));
+  const tb=document.getElementById('tbtn-'+theme);
+  if(tb) tb.classList.add('on');
+}
+function setTheme(t){ applyTheme(t); }
+
+function applyAccent(accent){
+  S.accent=accent;
+  document.body.setAttribute('data-accent',accent);
+  lss('eva_accent',accent);
+  document.querySelectorAll('.accent-btn').forEach(b=>b.classList.remove('on'));
+  const ab=document.getElementById('abtn-'+accent);
+  if(ab) ab.classList.add('on');
+}
+function setAccent(a){ applyAccent(a); }
+
+/* ══════════════════════════════════
+   SETTINGS PANEL
+══════════════════════════════════ */
+function toggleSettings(){
+  const p=document.getElementById('settings-panel');
+  p.classList.toggle('open');
+  renderSpAuth();
+}
+function closeSettings(){
+  document.getElementById('settings-panel').classList.remove('open');
+}
+function renderSpAuth(){
+  const el=document.getElementById('sp-auth-area');
+  if(!el) return;
+  if(S.isAdmin){
+    el.innerHTML=`<div style="font-size:12px;color:var(--t2);margin-bottom:10px">Вы вошли как <span style="color:var(--ac2)">${ADMIN_EMAIL}</span></div>
+    <button class="btn s" style="width:100%;font-size:12px" onclick="admLogout();closeSettings()">Выйти из аккаунта</button>`;
+  } else {
+    el.innerHTML=`<div style="font-size:12px;color:var(--t2);margin-bottom:10px">Войдите для доступа к панели управления.</div>
+    <button class="btn p" style="width:100%;font-size:12px" onclick="closeSettings();showAuthModal()">Войти как администратор</button>`;
+  }
+}
+
+/* ══════════════════════════════════
+   NAVIGATION
+══════════════════════════════════ */
+function go(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('on'));
+  const el=document.getElementById('v-'+v);
+  if(el) el.classList.add('on');
+  S.curView=v; window.scrollTo(0,0); closeMob();
+  document.querySelectorAll('.nl').forEach(l=>l.classList.remove('on'));
+  const nlm={home:'nl-home',episodes:'nl-episodes',chars:'nl-chars',gallery:'nl-gallery',news:'nl-news'};
+  if(nlm[v]) document.getElementById(nlm[v])?.classList.add('on');
+  if(v==='home') renderHome();
+  if(v==='episodes') renderEpisodes();
+  if(v==='chars') renderChars();
+  if(v==='gallery') renderGallery();
+  if(v==='news') renderNews();
+  if(v==='admin'&&S.isAdmin) renderAdm();
+  else if(v==='admin'&&!S.isAdmin){ go('home'); showAuthModal(); }
+}
+function goMob(v){ closeMob(); go(v); }
+function toggleMob(){
+  const m=document.getElementById('mob-menu');
+  m.classList.toggle('open');
+  document.getElementById('mob-btn').textContent=m.classList.contains('open')?'✕':'☰';
+}
+function closeMob(){
+  document.getElementById('mob-menu').classList.remove('open');
+  document.getElementById('mob-btn').textContent='☰';
+}
+
+/* ══════════════════════════════════
+   AUTH
+══════════════════════════════════ */
+function showAuthModal(){
+  document.getElementById('auth-modal').style.display='flex';
+  document.getElementById('auth-err').style.display='none';
+  document.getElementById('auth-login').value='';
+  document.getElementById('auth-pass').value='';
+  setTimeout(()=>document.getElementById('auth-login').focus(),50);
+}
+function closeAuthModal(){ document.getElementById('auth-modal').style.display='none'; }
+function doLogin(){
+  const l=document.getElementById('auth-login').value.trim();
+  const p=document.getElementById('auth-pass').value;
+  if(l===ADMIN_EMAIL&&p===ADMIN_PASS){
+    S.isAdmin=true;
+    closeAuthModal();
+    document.getElementById('admin-btn').classList.add('show');
+    document.getElementById('mob-admin-item').style.display='';
+    document.getElementById('mob-auth-item').textContent='Панель администратора';
+    document.getElementById('mob-auth-item').onclick=()=>goMob('admin');
+    renderSpAuth();
+    toast('Добро пожаловать, командор','s');
+    go('admin');
+  } else {
+    const e=document.getElementById('auth-err');
+    e.style.display='block';
+    e.textContent='Неверный email или пароль';
+  }
+}
+function admLogout(){
+  S.isAdmin=false;
+  document.getElementById('admin-btn').classList.remove('show');
+  document.getElementById('mob-admin-item').style.display='none';
+  document.getElementById('mob-auth-item').textContent='Войти как админ';
+  document.getElementById('mob-auth-item').onclick=showAuthModal;
+  renderSpAuth();
+  toast('Сессия завершена');
+  go('home');
+}
+
+/* ══════════════════════════════════
+   SEARCH
+══════════════════════════════════ */
+function openSearch(){ document.getElementById('search-overlay').classList.add('open'); setTimeout(()=>document.getElementById('sq').focus(),40); }
+function closeSearch(){ document.getElementById('search-overlay').classList.remove('open'); document.getElementById('sq').value=''; document.getElementById('sres').style.display='none'; }
+function soClick(e){ if(e.target===document.getElementById('search-overlay')) closeSearch(); }
+function doSearch(){
+  const q=document.getElementById('sq').value.toLowerCase().trim();
+  const res=document.getElementById('sres');
+  if(!q){ res.style.display='none'; return; }
+  const hits=[];
+  [...S.tv,...S.films].forEach(ep=>{
+    if(ep.t.toLowerCase().includes(q)||ep.en.toLowerCase().includes(q)){
+      hits.push({title:`${ep.type==='film'?'Фильм':('Серия '+ep.n)}: ${ep.t}`,sub:ep.en,img:ep.cover,tag:ep.type==='film'?'Фильм':'Серия',action:()=>{closeSearch();go('episodes');}});
+    }
+  });
+  S.chars.forEach(c=>{
+    if(c.name.toLowerCase().includes(q)||c.jp.includes(q)){
+      hits.push({title:c.name,sub:c.jp,img:c.img,tag:'Персонаж',action:()=>{closeSearch();openChar(c.id);}});
+    }
+  });
+  S.news.forEach(n=>{
+    if(n.title.toLowerCase().includes(q)){
+      hits.push({title:n.title,sub:n.excerpt.slice(0,50)+'…',img:n.img,tag:'Новость',action:()=>{closeSearch();openNews(n.id);}});
+    }
+  });
+  if(!hits.length){ res.style.display='block'; res.innerHTML='<div style="padding:20px;text-align:center;color:var(--t3);font-size:13px">Ничего не найдено</div>'; return; }
+  res.style.display='block';
+  res.innerHTML=hits.slice(0,10).map((h,i)=>`
+    <div class="s-item" id="si${i}">
+      <div class="s-thumb">${h.img?`<img src="${h.img}" alt="" onerror="this.style.display='none'"/>`:''}</div>
+      <div><div class="s-title">${h.title}</div><div class="s-sub">${h.sub}</div></div>
+      <div class="s-tag">${h.tag}</div>
+    </div>`).join('');
+  hits.slice(0,10).forEach((h,i)=>{ document.getElementById('si'+i).onclick=h.action; });
+}
+
+/* ══════════════════════════════════
+   HOME
+══════════════════════════════════ */
+function renderHome(){
+  const a=S.anime;
+  const bg=document.getElementById('hero-bg');
+  const pi=document.getElementById('hero-poster-img');
+  if(bg) bg.style.backgroundImage=`url('${a.bg||a.cover}')`;
+  if(pi){ pi.src=a.cover; pi.onerror=()=>pi.style.display='none'; }
+  document.getElementById('hero-label').textContent=`${a.studio} · ${a.year} · ${a.type}`;
+  const parts=a.title.split(' '); const mid=Math.ceil(parts.length/2);
+  document.getElementById('hero-title').innerHTML=parts.slice(0,mid).join(' ')+'<br><strong>'+parts.slice(mid).join(' ')+'</strong>';
+  document.getElementById('hero-jp').textContent=a.title_jp;
+  document.getElementById('hero-tags').innerHTML=a.genres.map(g=>`<span class="htag">${g}</span>`).join('');
+  document.getElementById('hero-desc').textContent=a.desc;
+  document.getElementById('h-eps').textContent=S.tv.length;
+  document.getElementById('h-films').textContent=S.films.length;
+  document.getElementById('h-score').textContent=a.score;
+  document.getElementById('h-studio').textContent=a.studio;
+  document.getElementById('inf-type').textContent=a.type;
+  document.getElementById('inf-eps').textContent=`${S.tv.length} эп.`;
+  document.getElementById('inf-yr').textContent=a.year+(a.year_end&&a.year_end!==a.year?'–'+a.year_end:'');
+  document.getElementById('inf-st').textContent=a.status==='finished'?'Завершён':a.status==='ongoing'?'Онгоинг':'Анонс';
+  document.getElementById('inf-studio').textContent=a.studio;
+  document.getElementById('inf-dir').textContent=a.director;
+  document.getElementById('inf-score').textContent=a.score;
+  document.getElementById('home-about-text').textContent=a.about;
+  document.getElementById('home-eps').innerHTML=S.tv.slice(0,5).map(ep=>epRowHTML(ep)).join('');
+  document.getElementById('home-chars').innerHTML=S.chars.slice(0,6).map(c=>charCardHTML(c)).join('');
+}
+
+/* ══════════════════════════════════
+   EPISODES
+══════════════════════════════════ */
+function setEpTab(t,el){
+  S.epTab=t;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  renderEpisodes();
+}
+function renderEpisodes(){
+  const list=S.epTab==='tv'?S.tv:S.films;
+  document.getElementById('ep-grid').innerHTML=list.map(ep=>epRowHTML(ep)).join('');
+}
+function epRowHTML(ep){
+  const hasVid=!!(ep.videoUrl);
+  const watchBtn=`<button class="ep-watch-btn${hasVid?'':' no-vid'}" onclick="${hasVid?`event.stopPropagation();openVideoModal(${ep.id})`:''}" title="${hasVid?'Смотреть':'Видео не добавлено'}">▶ Смотреть</button>`;
+  return `<div class="ep-row">
+    <div class="ep-n">${ep.type==='film'?'—':String(ep.n).padStart(2,'0')}</div>
+    <div class="ep-thumb">${ep.cover?`<img src="${ep.cover}" alt="" onerror="this.parentNode.innerHTML='${ep.type==='film'?'🎬':'▶'}'"/>`:(ep.type==='film'?'🎬':'▶')}</div>
+    <div class="ep-body"><div class="ep-t">${ep.t}</div><div class="ep-e">${ep.en}</div>${ep.desc?`<div class="ep-e" style="margin-top:2px">${ep.desc}</div>`:''}</div>
+    ${ep.type==='film'?`<div class="ep-film-badge">Фильм</div>`:''}
+    <div class="ep-d">${ep.dur}</div>
+    ${watchBtn}
+  </div>`;
+}
+
+/* ══════════════════════════════════
+   CHARS
+══════════════════════════════════ */
+function renderChars(){
+  document.getElementById('chars-count').textContent=`${S.chars.length} персонажей`;
+  document.getElementById('chars-grid').innerHTML=S.chars.map(c=>charCardHTML(c)).join('');
+}
+function charCardHTML(c){
+  return `<div class="char-card" onclick="openChar(${c.id})">
+    <div class="char-img">${c.img?`<img src="${c.img}" alt="${c.name}" onerror="this.style.display='none'"/>`:
+      `<span style="font-size:38px;color:var(--t3)">👤</span>`}
+      <div class="char-role-badge ${c.role==='main'?'rb-main':'rb-sup'}">${c.role==='main'?'Главный':'Второст.'}</div>
+    </div>
+    <div class="char-info"><div class="char-name">${c.name}</div><div class="char-unit">${c.unit}</div></div>
+  </div>`;
+}
+function openChar(id){
+  const c=S.chars.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('char-det-content').innerHTML=`
+    <div class="back-bar"><div class="back" onclick="go('chars')">← Персонажи</div></div>
+    <div class="char-det-hero">
+      <div class="char-det-img">${c.img?`<img src="${c.img}" alt="${c.name}" onerror="this.style.display='none'"/>`:
+        `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:48px;color:var(--t3)">👤</div>`}</div>
+      <div class="char-det-inf">
+        <div class="char-det-role">${c.role==='main'?'Главный персонаж':'Второстепенный персонаж'}</div>
+        <div class="char-det-name">${c.name}</div>
+        <div class="char-det-jp">${c.jp}</div>
+        <div class="char-det-desc">${c.desc}</div>
+        <div class="char-det-stats">
+          <div class="cds"><div class="cds-v">${c.age||'—'}</div><div class="cds-l">Возраст</div></div>
+          <div class="cds"><div class="cds-v">${c.unit}</div><div class="cds-l">Роль / Ева</div></div>
+          <div class="cds"><div class="cds-v">${c.voice||'—'}</div><div class="cds-l">Сэйю</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="sec-head"><div class="sec-title">Другие персонажи</div></div>
+      <div class="char-grid">${S.chars.filter(x=>x.id!==id).slice(0,4).map(x=>charCardHTML(x)).join('')}</div>
+    </div>`;
+  go('char-det');
+}
+
+/* ══════════════════════════════════
+   GALLERY
+══════════════════════════════════ */
+function renderGallery(){
+  document.getElementById('gal-count').textContent=`${S.gallery.length} изображений`;
+  document.getElementById('gal-grid').innerHTML=S.gallery.map(g=>
+    `<div class="gal-item" onclick="openLB('${g.src.replace(/'/g,"\\'")}')">
+       <img src="${g.src}" alt="${g.cap||''}" loading="lazy" onerror="this.parentElement.style.display='none'"/>
+     </div>`).join('');
+}
+
+/* ══════════════════════════════════
+   NEWS
+══════════════════════════════════ */
+function renderNews(){
+  document.getElementById('news-count').textContent=`${S.news.length} новостей`;
+  document.getElementById('news-list').innerHTML=S.news.map(n=>`
+    <div class="news-card" onclick="openNews(${n.id})">
+      <div class="news-thumb">${n.img?`<img src="${n.img}" alt="" onerror="this.style.display='none'"/>`:
+        `<span style="font-size:28px;color:var(--t3)">📰</span>`}</div>
+      <div class="news-body">
+        <div class="news-tag t-${n.tag}">${tagLabel(n.tag)}</div>
+        <div class="news-title">${n.title}</div>
+        <div class="news-excerpt">${n.excerpt}</div>
+        <div class="news-meta">${n.date}</div>
+      </div>
+    </div>`).join('');
+}
+function tagLabel(t){return{news:'Новость',release:'Релиз',review:'Обзор',event:'Событие'}[t]||t;}
+function openNews(id){
+  const n=S.news.find(x=>x.id===id);
+  if(!n) return;
+  const paras=(n.body||'').split('\n').filter(Boolean).map(p=>`<p>${p}</p>`).join('');
+  document.getElementById('news-det-content').innerHTML=`
+    <div class="back-bar"><div class="back" onclick="go('news')">← Новости</div></div>
+    <div class="news-det-hero">
+      <div class="news-det-tag-row"><div class="news-tag t-${n.tag}">${tagLabel(n.tag)}</div><div class="news-det-meta">${n.date}</div></div>
+      <div class="news-det-title">${n.title}</div>
+    </div>
+    <div class="news-det-body">
+      ${n.img?`<div class="news-det-img"><img src="${n.img}" alt="" onerror="this.parentElement.style.display='none'"/></div>`:''}
+      <div class="news-det-text">${paras||`<p>${n.excerpt}</p>`}</div>
+    </div>`;
+  go('news-det');
+}
+
+/* ══════════════════════════════════
+   ADMIN ROUTER
+══════════════════════════════════ */
+function admGo(tab,el){
+  S.admTab=tab;
+  document.querySelectorAll('.adm-nav').forEach(n=>n.classList.remove('on'));
+  el.classList.add('on');
+  renderAdm();
+}
+function renderAdm(){
+  const c=document.getElementById('adm-content');
+  const t=S.admTab;
+  if(t==='info') c.innerHTML=admInfoHTML();
+  if(t==='eps')  c.innerHTML=admEpsHTML();
+  if(t==='chars') c.innerHTML=admCharsHTML();
+  if(t==='gal')  c.innerHTML=admGalHTML();
+  if(t==='news') c.innerHTML=admNewsHTML();
+  // re-bind file inputs after innerHTML replace
+  bindAdmFileInputs();
+}
+
+/* ── IMAGE UPLOAD HELPER (renders a widget) ──
+   fieldId: id prefix for preview img and hidden input
+   currentSrc: current image src (url or base64)
+   fileInputId: the hidden <input type=file> id
+   onPick: callback(base64)
+*/
+function imgUploadWidget(currentSrc,fileInputId,previewClass,labelText){
+  const uid='iw_'+Math.random().toString(36).slice(2,7);
+  return `<div class="img-upload-wrap">
+    <div class="img-preview ${previewClass||''}" id="${uid}_prev" onclick="document.getElementById('${fileInputId}').click()">
+      ${currentSrc?`<img id="${uid}_img" src="${currentSrc}" onerror="this.style.display='none'"/>`:`<span>🖼</span>`}
+      <div class="img-preview-overlay">Загрузить</div>
+    </div>
+    <div class="img-upload-right">
+      <input class="form-inp" id="${uid}_url" placeholder="URL картинки" value="${currentSrc&&!currentSrc.startsWith('data:')?esc(currentSrc):''}"/>
+      <div class="img-upload-hint">Вставьте URL или загрузите файл с устройства.</div>
+      <button class="btn s" style="font-size:11px;padding:5px 12px" onclick="applyImgUrl('${uid}_url','${uid}_prev','${uid}_img','${fileInputId}')">Применить URL</button>
+    </div>
+  </div>
+  <div id="${uid}_b64" style="display:none"></div>`;
+  // store uid for retrieval — done via data attribute below
+}
+function applyImgUrl(urlId,prevId,imgId,_fi){
+  const u=document.getElementById(urlId)?.value.trim();
+  if(!u) return;
+  let img=document.getElementById(imgId);
+  const prev=document.getElementById(prevId);
+  if(!img&&prev){
+    prev.querySelector('span')?.remove();
+    img=document.createElement('img');
+    img.id=imgId;
+    prev.insertBefore(img,prev.firstChild);
+  }
+  if(img) img.src=u;
+}
+// Get image value from widget: returns base64 from file input if set, else URL field
+function getImgVal(uid){
+  const b64el=document.getElementById(uid+'_b64');
+  if(b64el&&b64el.dataset.b64) return b64el.dataset.b64;
+  const url=document.getElementById(uid+'_url')?.value.trim();
+  return url||'';
+}
+
+function bindAdmFileInputs(){
+  // Episode cover
+  bindFileInput('fi-ep',async(b64)=>{
+    const uid=S._epImgUid; if(!uid) return;
+    const imgEl=document.getElementById(uid+'_img');
+    const b64el=document.getElementById(uid+'_b64');
+    const prev=document.getElementById(uid+'_prev');
+    if(b64el) b64el.dataset.b64=b64;
+    if(!imgEl&&prev){
+      const img=document.createElement('img');img.id=uid+'_img';img.src=b64;
+      prev.querySelector('span')?.remove();
+      prev.insertBefore(img,prev.firstChild);
+    } else if(imgEl){ imgEl.src=b64; }
+  });
+  // Char photo
+  bindFileInput('fi-char',async(b64)=>{
+    const uid=S._chImgUid; if(!uid) return;
+    const imgEl=document.getElementById(uid+'_img');
+    const b64el=document.getElementById(uid+'_b64');
+    const prev=document.getElementById(uid+'_prev');
+    if(b64el) b64el.dataset.b64=b64;
+    if(!imgEl&&prev){
+      const img=document.createElement('img');img.id=uid+'_img';img.src=b64;
+      prev.querySelector('span')?.remove();
+      prev.insertBefore(img,prev.firstChild);
+    } else if(imgEl){ imgEl.src=b64; }
+  });
+  // News image
+  bindFileInput('fi-news',async(b64)=>{
+    const uid=S._nwImgUid; if(!uid) return;
+    const imgEl=document.getElementById(uid+'_img');
+    const b64el=document.getElementById(uid+'_b64');
+    const prev=document.getElementById(uid+'_prev');
+    if(b64el) b64el.dataset.b64=b64;
+    if(!imgEl&&prev){
+      const img=document.createElement('img');img.id=uid+'_img';img.src=b64;
+      prev.querySelector('span')?.remove();
+      prev.insertBefore(img,prev.firstChild);
+    } else if(imgEl){ imgEl.src=b64; }
+  });
+  // Gallery
+  bindFileInput('fi-gal',async(b64)=>{
+    S.gallery.push({id:Date.now(),src:b64,cap:''});
+    saveAll(); toast('Изображение добавлено из файла','s'); renderAdm();
+  });
+  // Anime cover
+  bindFileInput('fi-cover',async(b64)=>{
+    const uid=S._aiCoverUid; if(!uid) return;
+    const b64el=document.getElementById(uid+'_b64');
+    const imgEl=document.getElementById(uid+'_img');
+    const prev=document.getElementById(uid+'_prev');
+    if(b64el) b64el.dataset.b64=b64;
+    if(!imgEl&&prev){const img=document.createElement('img');img.id=uid+'_img';img.src=b64;prev.querySelector('span')?.remove();prev.insertBefore(img,prev.firstChild);}
+    else if(imgEl) imgEl.src=b64;
+  });
+  bindFileInput('fi-bg',async(b64)=>{
+    const uid=S._aiBgUid; if(!uid) return;
+    const b64el=document.getElementById(uid+'_b64');
+    const imgEl=document.getElementById(uid+'_img');
+    const prev=document.getElementById(uid+'_prev');
+    if(b64el) b64el.dataset.b64=b64;
+    if(!imgEl&&prev){const img=document.createElement('img');img.id=uid+'_img';img.src=b64;prev.querySelector('span')?.remove();prev.insertBefore(img,prev.firstChild);}
+    else if(imgEl) imgEl.src=b64;
+  });
+}
+
+/* ── ADMIN: INFO ── */
+function admInfoHTML(){
+  const a=S.anime;
+  // generate unique ids for the image widgets
+  const coverUid='iw_c'+Math.random().toString(36).slice(2,6);
+  const bgUid='iw_b'+Math.random().toString(36).slice(2,6);
+  S._aiCoverUid=coverUid; S._aiBgUid=bgUid;
+  const coverW=imgUploadWidgetRaw(a.cover,'fi-cover',coverUid,'wide');
+  const bgW=imgUploadWidgetRaw(a.bg||a.cover,'fi-bg',bgUid,'wide');
+  return `<div class="adm-head"><div class="adm-title">Информация об аниме</div></div>
+  <div class="editor-panel">
+    <div class="editor-title">Основное</div>
+    <div class="form-grid">
+      <div class="form-row"><div class="form-label">Название</div><input class="form-inp" id="ai-title" value="${esc(a.title)}"/></div>
+      <div class="form-row"><div class="form-label">Японское название</div><input class="form-inp" id="ai-jp" value="${esc(a.title_jp)}"/></div>
+      <div class="form-row"><div class="form-label">Студия</div><input class="form-inp" id="ai-studio" value="${esc(a.studio)}"/></div>
+      <div class="form-row"><div class="form-label">Режиссёр</div><input class="form-inp" id="ai-dir" value="${esc(a.director)}"/></div>
+      <div class="form-row"><div class="form-label">Год начала</div><input class="form-inp" id="ai-yr" value="${esc(a.year)}"/></div>
+      <div class="form-row"><div class="form-label">Год конца</div><input class="form-inp" id="ai-yend" value="${esc(a.year_end||'')}"/></div>
+      <div class="form-row"><div class="form-label">Тип</div>
+        <select class="form-inp" id="ai-type">
+          <option ${a.type==='TV-сериал'?'selected':''}>TV-сериал</option>
+          <option ${a.type==='Фильм'?'selected':''}>Фильм</option>
+          <option ${a.type==='OVA'?'selected':''}>OVA</option>
+        </select>
+      </div>
+      <div class="form-row"><div class="form-label">Статус</div>
+        <select class="form-inp" id="ai-st">
+          <option value="finished" ${a.status==='finished'?'selected':''}>Завершён</option>
+          <option value="ongoing" ${a.status==='ongoing'?'selected':''}>Онгоинг</option>
+          <option value="announce" ${a.status==='announce'?'selected':''}>Анонс</option>
+        </select>
+      </div>
+      <div class="form-row"><div class="form-label">Рейтинг MAL</div><input class="form-inp" id="ai-score" value="${esc(a.score)}"/></div>
+      <div class="form-row"><div class="form-label">Жанры (через запятую)</div><input class="form-inp" id="ai-genres" value="${a.genres.join(', ')}"/></div>
+      <div class="form-row full"><div class="form-label">Краткое описание (герой)</div><textarea class="form-inp" id="ai-desc">${esc(a.desc)}</textarea></div>
+      <div class="form-row full"><div class="form-label">Полное описание</div><textarea class="form-inp" id="ai-about" style="min-height:100px">${esc(a.about)}</textarea></div>
+      <div class="form-row full"><div class="form-label">Обложка</div>${coverW}</div>
+      <div class="form-row full"><div class="form-label">Фон героя</div>${bgW}</div>
+    </div>
+    <div class="btn-row"><button class="btn p" onclick="saveAnimeInfo()">Сохранить</button></div>
+  </div>`;
+}
+function imgUploadWidgetRaw(currentSrc,fileInputId,uid,previewClass){
+  const isB64=currentSrc&&currentSrc.startsWith('data:');
+  const urlVal=isB64?'':esc(currentSrc||'');
+  return `<div class="img-upload-wrap">
+    <div class="img-preview ${previewClass||''}" id="${uid}_prev" onclick="S._ai${fileInputId==='fi-cover'?'Cover':'Bg'}Uid='${uid}';document.getElementById('${fileInputId}').click()">
+      ${currentSrc?`<img id="${uid}_img" src="${currentSrc}" onerror="this.style.display='none'"/>`:`<span>🖼</span>`}
+      <div class="img-preview-overlay">Изменить</div>
+    </div>
+    <div class="img-upload-right">
+      <input class="form-inp" id="${uid}_url" placeholder="URL картинки" value="${urlVal}"/>
+      <div class="img-upload-hint">URL или файл с устройства.</div>
+      <button class="btn s" style="font-size:11px;padding:5px 12px" onclick="applyImgUrl('${uid}_url','${uid}_prev','${uid}_img','${fileInputId}')">Применить URL</button>
+    </div>
+  </div><div id="${uid}_b64" style="display:none"></div>`;
+}
+function saveAnimeInfo(){
+  const coverUid=S._aiCoverUid; const bgUid=S._aiBgUid;
+  S.anime.title=v('ai-title');S.anime.title_jp=v('ai-jp');S.anime.studio=v('ai-studio');
+  S.anime.director=v('ai-dir');S.anime.year=v('ai-yr');S.anime.year_end=v('ai-yend');
+  S.anime.type=v('ai-type');S.anime.status=v('ai-st');S.anime.score=v('ai-score');
+  S.anime.genres=v('ai-genres').split(',').map(s=>s.trim()).filter(Boolean);
+  S.anime.desc=v('ai-desc');S.anime.about=v('ai-about');
+  const cv=getImgValByUid(coverUid); if(cv) S.anime.cover=cv;
+  const bv=getImgValByUid(bgUid); if(bv) S.anime.bg=bv;
+  saveAll();toast('Информация сохранена','s');
+}
+function getImgValByUid(uid){
+  if(!uid) return '';
+  const b64el=document.getElementById(uid+'_b64');
+  if(b64el&&b64el.dataset.b64) return b64el.dataset.b64;
+  const url=document.getElementById(uid+'_url')?.value.trim();
+  return url||'';
+}
+
+/* ── ADMIN: EPISODES ── */
+function admEpsHTML(){
+  const at=S._epAdmTab||'tv';
+  const list=at==='tv'?S.tv:S.films;
+  return `<div class="adm-head"><div class="adm-title">Серии и фильмы</div></div>
+  <div style="display:flex;gap:6px;margin-bottom:16px;">
+    <button class="btn ${at==='tv'?'p':'s'}" onclick="setAdmEpTab('tv')">TV (${S.tv.length})</button>
+    <button class="btn ${at==='films'?'p':'s'}" onclick="setAdmEpTab('films')">Фильмы (${S.films.length})</button>
+  </div>
+  ${epEditorHTML(at,null)}
+  <div class="adm-top"><div class="adm-top-title">Список</div><div class="adm-top-count">${list.length}</div></div>
+  <div class="adm-list">${list.map(ep=>`
+    <div class="adm-item">
+      <div class="adm-item-thumb">${ep.cover?`<img src="${ep.cover}" alt="" onerror="this.style.display='none'"/>`:ep.type==='film'?'🎬':'▶'}</div>
+      <div class="adm-item-info">
+        <div class="adm-item-title">${at==='tv'?`Серия ${ep.n}: `:''}${ep.t}</div>
+        <div class="adm-item-sub">${ep.en} · ${ep.dur}</div>
+      </div>
+      <div class="adm-item-actions">
+        <div class="ia e" onclick="editEp(${ep.id},'${at}')">Ред.</div>
+        <div class="ia d" onclick="delEp(${ep.id},'${at}')">Удал.</div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+function epEditorHTML(tab,ep){
+  const isFilm=tab==='films';
+  const uid='iw_ep'+Math.random().toString(36).slice(2,6);
+  S._epImgUid=uid;
+  const imgW=`<div class="img-upload-wrap">
+    <div class="img-preview wide" id="${uid}_prev" onclick="S._epImgUid='${uid}';document.getElementById('fi-ep').click()">
+      ${ep&&ep.cover?`<img id="${uid}_img" src="${ep.cover}" onerror="this.style.display='none'"/>`:'<span>🖼</span>'}
+      <div class="img-preview-overlay">Загрузить</div>
+    </div>
+    <div class="img-upload-right">
+      <input class="form-inp" id="${uid}_url" placeholder="URL обложки" value="${ep&&ep.cover&&!ep.cover.startsWith('data:')?esc(ep.cover):''}"/>
+      <div class="img-upload-hint">URL или файл с устройства.</div>
+      <button class="btn s" style="font-size:11px;padding:5px 12px" onclick="applyImgUrl('${uid}_url','${uid}_prev','${uid}_img','fi-ep')">Применить URL</button>
+    </div>
+  </div><div id="${uid}_b64" style="display:none"></div>`;
+  return `<div class="editor-panel" id="ep-editor">
+    <div class="editor-title">${ep?'Редактировать':'Добавить '+(isFilm?'фильм':'серию')}</div>
+    <div class="form-grid">
+      ${!isFilm?`<div class="form-row"><div class="form-label">Номер серии</div><input class="form-inp" id="ep-n" value="${ep?ep.n:''}"/></div>`:''}
+      <div class="form-row"><div class="form-label">Название</div><input class="form-inp" id="ep-t" value="${ep?esc(ep.t):''}"/></div>
+      <div class="form-row"><div class="form-label">Английское</div><input class="form-inp" id="ep-en" value="${ep?esc(ep.en):''}"/></div>
+      <div class="form-row"><div class="form-label">Длительность</div><input class="form-inp" id="ep-dur" value="${ep?esc(ep.dur):'24 мин'}"/></div>
+      <div class="form-row full"><div class="form-label">Описание</div><textarea class="form-inp" id="ep-desc">${ep?esc(ep.desc):''}</textarea></div>
+      <div class="form-row full">
+        <div class="form-label">Ссылка на YouTube</div>
+        <input class="form-inp" id="ep-video" placeholder="https://youtube.com/watch?v=... или https://youtu.be/..." value="${ep?esc(ep.videoUrl||''):''}" style="font-family:var(--mono);font-size:12px;"/>
+        <div style="font-size:10px;color:var(--t3);margin-top:4px">Поддерживаются: youtube.com/watch?v=, youtu.be/, youtube.com/embed/</div>
+      </div>
+      <div class="form-row full"><div class="form-label">Обложка (URL или файл)</div>${imgW}</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn p" onclick="saveEp('${tab}',${ep?ep.id:'null'})">
+        ${ep?'Сохранить':'Добавить'}
+      </button>
+      ${ep?`<button class="btn s" onclick="setAdmEpTab('${tab}')">Отмена</button>`:''}
+    </div>
+  </div>`;
+}
+function setAdmEpTab(t){ S._epAdmTab=t; renderAdm(); }
+function editEp(id,tab){
+  const list=tab==='tv'?S.tv:S.films;
+  const ep=list.find(x=>x.id===id); if(!ep) return;
+  const editorEl=document.getElementById('ep-editor');
+  if(editorEl) editorEl.outerHTML=epEditorHTML(tab,ep);
+  bindAdmFileInputs();
+  document.getElementById('ep-editor')?.scrollIntoView({behavior:'smooth'});
+}
+function saveEp(tab,id){
+  const isFilm=tab==='films'; const list=isFilm?S.films:S.tv;
+  const uid=S._epImgUid;
+  const imgVal=getImgValByUid(uid);
+  const data={t:v('ep-t'),en:v('ep-en'),dur:v('ep-dur'),desc:v('ep-desc'),videoUrl:v('ep-video'),cover:imgVal||'',type:isFilm?'film':'tv',n:isFilm?0:parseInt(v('ep-n'))||list.length+1};
+  if(!data.t){toast('Введите название','e');return;}
+  if(id){const ep=list.find(x=>x.id===id);if(ep) Object.assign(ep,data);}
+  else{data.id=Date.now();list.push(data);}
+  saveAll();toast('Сохранено','s');renderAdm();
+}
+function delEp(id,tab){
+  const list=tab==='tv'?S.tv:S.films;
+  const i=list.findIndex(x=>x.id===id);
+  if(i>=0){list.splice(i,1);saveAll();toast('Удалено');renderAdm();}
+}
+
+/* ── ADMIN: CHARS ── */
+function admCharsHTML(){
+  return `<div class="adm-head"><div class="adm-title">Персонажи</div></div>
+  ${charEditorHTML(null)}
+  <div class="adm-top"><div class="adm-top-title">Список</div><div class="adm-top-count">${S.chars.length}</div></div>
+  <div class="adm-list">${S.chars.map(c=>`
+    <div class="adm-item">
+      <div class="adm-item-thumb">${c.img?`<img src="${c.img}" alt="" onerror="this.style.display='none'"/>`:'<span>👤</span>'}</div>
+      <div class="adm-item-info"><div class="adm-item-title">${c.name}</div><div class="adm-item-sub">${c.jp} · ${c.unit}</div></div>
+      <div class="adm-item-actions">
+        <div class="ia e" onclick="editChar(${c.id})">Ред.</div>
+        <div class="ia d" onclick="delChar(${c.id})">Удал.</div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+function charEditorHTML(c){
+  const uid='iw_ch'+Math.random().toString(36).slice(2,6);
+  S._chImgUid=uid;
+  const imgW=`<div class="img-upload-wrap">
+    <div class="img-preview" id="${uid}_prev" onclick="S._chImgUid='${uid}';document.getElementById('fi-char').click()">
+      ${c&&c.img?`<img id="${uid}_img" src="${c.img}" onerror="this.style.display='none'"/>`:'<span>👤</span>'}
+      <div class="img-preview-overlay">Загрузить</div>
+    </div>
+    <div class="img-upload-right">
+      <input class="form-inp" id="${uid}_url" placeholder="URL фото" value="${c&&c.img&&!c.img.startsWith('data:')?esc(c.img):''}"/>
+      <div class="img-upload-hint">URL или файл с устройства.</div>
+      <button class="btn s" style="font-size:11px;padding:5px 12px" onclick="applyImgUrl('${uid}_url','${uid}_prev','${uid}_img','fi-char')">Применить URL</button>
+    </div>
+  </div><div id="${uid}_b64" style="display:none"></div>`;
+  return `<div class="editor-panel" id="char-editor">
+    <div class="editor-title">${c?'Редактировать':'Добавить персонажа'}</div>
+    <div class="form-grid">
+      <div class="form-row"><div class="form-label">Имя (рус.)</div><input class="form-inp" id="ch-name" value="${c?esc(c.name):''}"/></div>
+      <div class="form-row"><div class="form-label">Имя (яп.)</div><input class="form-inp" id="ch-jp" value="${c?esc(c.jp):''}"/></div>
+      <div class="form-row"><div class="form-label">Роль / Ева</div><input class="form-inp" id="ch-unit" value="${c?esc(c.unit):''}"/></div>
+      <div class="form-row"><div class="form-label">Тип</div>
+        <select class="form-inp" id="ch-role">
+          <option value="main" ${c&&c.role==='main'?'selected':''}>Главный</option>
+          <option value="support" ${c&&c.role==='support'?'selected':''}>Второстепенный</option>
+        </select>
+      </div>
+      <div class="form-row"><div class="form-label">Возраст</div><input class="form-inp" id="ch-age" value="${c?esc(c.age||''):''}"/></div>
+      <div class="form-row"><div class="form-label">Сэйю</div><input class="form-inp" id="ch-voice" value="${c?esc(c.voice||''):''}"/></div>
+      <div class="form-row full"><div class="form-label">Описание</div><textarea class="form-inp" id="ch-desc" style="min-height:90px">${c?esc(c.desc||''):''}</textarea></div>
+      <div class="form-row full"><div class="form-label">Фото (URL или файл)</div>${imgW}</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn p" onclick="saveChar(${c?c.id:'null'})">${c?'Сохранить':'Добавить'}</button>
+      ${c?`<button class="btn s" onclick="admGo('chars',document.getElementById('an-chars'))">Отмена</button>`:''}
+    </div>
+  </div>`;
+}
+function editChar(id){
+  const c=S.chars.find(x=>x.id===id); if(!c) return;
+  document.getElementById('char-editor').outerHTML=charEditorHTML(c);
+  bindAdmFileInputs();
+  document.getElementById('char-editor')?.scrollIntoView({behavior:'smooth'});
+}
+function saveChar(id){
+  const uid=S._chImgUid;
+  const imgVal=getImgValByUid(uid);
+  const data={name:v('ch-name'),jp:v('ch-jp'),unit:v('ch-unit'),role:v('ch-role'),age:v('ch-age'),voice:v('ch-voice'),desc:v('ch-desc'),img:imgVal||''};
+  if(!data.name){toast('Введите имя','e');return;}
+  if(id){const c=S.chars.find(x=>x.id===id);if(c) Object.assign(c,data);}
+  else{data.id=Date.now();S.chars.push(data);}
+  saveAll();toast('Сохранено','s');renderAdm();
+}
+function delChar(id){
+  const i=S.chars.findIndex(x=>x.id===id);
+  if(i>=0){S.chars.splice(i,1);saveAll();toast('Удалено');renderAdm();}
+}
+
+/* ── ADMIN: GALLERY ── */
+function admGalHTML(){
+  return `<div class="adm-head"><div class="adm-title">Галерея</div></div>
+  <div class="editor-panel">
+    <div class="editor-title">Добавить изображение</div>
+    <div class="form-grid">
+      <div class="form-row full"><div class="form-label">URL изображения</div>
+        <div style="display:flex;gap:8px">
+          <input class="form-inp" id="g-src" placeholder="https://..." style="flex:1"/>
+          <button class="btn s" onclick="document.getElementById('fi-gal').click()" style="flex-shrink:0;white-space:nowrap">📁 Файл</button>
+        </div>
+      </div>
+      <div class="form-row"><div class="form-label">Подпись</div><input class="form-inp" id="g-cap" placeholder="Описание"/></div>
+    </div>
+    <div class="btn-row"><button class="btn p" onclick="addGalItem()">Добавить по URL</button></div>
+  </div>
+  <div class="adm-top"><div class="adm-top-title">Изображения</div><div class="adm-top-count">${S.gallery.length}</div></div>
+  <div class="adm-list">${S.gallery.map(g=>`
+    <div class="adm-item">
+      <div class="adm-item-thumb" style="width:60px;height:40px;border-radius:6px"><img src="${g.src}" alt="" onerror="this.style.display='none'"/></div>
+      <div class="adm-item-info"><div class="adm-item-title">${g.cap||'Без подписи'}</div></div>
+      <div class="adm-item-actions"><div class="ia d" onclick="delGal(${g.id})">Удал.</div></div>
+    </div>`).join('')}`;
+}
+function addGalItem(){
+  const src=v('g-src'); if(!src){toast('Введите URL','e');return;}
+  S.gallery.push({id:Date.now(),src,cap:v('g-cap')});
+  saveAll();toast('Добавлено','s');renderAdm();
+}
+function delGal(id){
+  const i=S.gallery.findIndex(x=>x.id===id);
+  if(i>=0){S.gallery.splice(i,1);saveAll();toast('Удалено');renderAdm();}
+}
+
+/* ── ADMIN: NEWS ── */
+function admNewsHTML(){
+  return `<div class="adm-head"><div class="adm-title">Новости</div></div>
+  ${newsEditorHTML(null)}
+  <div class="adm-top"><div class="adm-top-title">Публикации</div><div class="adm-top-count">${S.news.length}</div></div>
+  <div class="adm-list">${S.news.map(n=>`
+    <div class="adm-item">
+      <div class="adm-item-thumb" style="width:50px;height:36px;border-radius:5px">${n.img?`<img src="${n.img}" alt="" onerror="this.style.display='none'"/>`:'<span>📰</span>'}</div>
+      <div class="adm-item-info"><div class="adm-item-title">${n.title}</div><div class="adm-item-sub">${tagLabel(n.tag)} · ${n.date}</div></div>
+      <div class="adm-item-actions">
+        <div class="ia e" onclick="editNews(${n.id})">Ред.</div>
+        <div class="ia d" onclick="delNews(${n.id})">Удал.</div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+function newsEditorHTML(n){
+  const today=new Date().toLocaleDateString('ru-RU');
+  const uid='iw_nw'+Math.random().toString(36).slice(2,6);
+  S._nwImgUid=uid;
+  const imgW=`<div class="img-upload-wrap">
+    <div class="img-preview wide" id="${uid}_prev" onclick="S._nwImgUid='${uid}';document.getElementById('fi-news').click()">
+      ${n&&n.img?`<img id="${uid}_img" src="${n.img}" onerror="this.style.display='none'"/>`:'<span>📰</span>'}
+      <div class="img-preview-overlay">Загрузить</div>
+    </div>
+    <div class="img-upload-right">
+      <input class="form-inp" id="${uid}_url" placeholder="URL изображения" value="${n&&n.img&&!n.img.startsWith('data:')?esc(n.img):''}"/>
+      <div class="img-upload-hint">URL или файл.</div>
+      <button class="btn s" style="font-size:11px;padding:5px 12px" onclick="applyImgUrl('${uid}_url','${uid}_prev','${uid}_img','fi-news')">Применить URL</button>
+    </div>
+  </div><div id="${uid}_b64" style="display:none"></div>`;
+  return `<div class="editor-panel" id="news-editor">
+    <div class="editor-title">${n?'Редактировать':'Добавить новость'}</div>
+    <div class="form-grid">
+      <div class="form-row full"><div class="form-label">Заголовок</div><input class="form-inp" id="nw-title" value="${n?esc(n.title):''}"/></div>
+      <div class="form-row"><div class="form-label">Тег</div>
+        <select class="form-inp" id="nw-tag">
+          <option value="news" ${n&&n.tag==='news'?'selected':''}>Новость</option>
+          <option value="release" ${n&&n.tag==='release'?'selected':''}>Релиз</option>
+          <option value="review" ${n&&n.tag==='review'?'selected':''}>Обзор</option>
+          <option value="event" ${n&&n.tag==='event'?'selected':''}>Событие</option>
+        </select>
+      </div>
+      <div class="form-row"><div class="form-label">Дата</div><input class="form-inp" id="nw-date" value="${n?esc(n.date):today}"/></div>
+      <div class="form-row full"><div class="form-label">Краткое описание</div><textarea class="form-inp" id="nw-excerpt">${n?esc(n.excerpt):''}</textarea></div>
+      <div class="form-row full"><div class="form-label">Полный текст</div><textarea class="form-inp" id="nw-body" style="min-height:120px">${n?esc(n.body||''):''}</textarea></div>
+      <div class="form-row full"><div class="form-label">Изображение (URL или файл)</div>${imgW}</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn p" onclick="saveNews(${n?n.id:'null'})">${n?'Сохранить':'Добавить'}</button>
+      ${n?`<button class="btn s" onclick="admGo('news',document.getElementById('an-news'))">Отмена</button>`:''}
+    </div>
+  </div>`;
+}
+function editNews(id){
+  const n=S.news.find(x=>x.id===id); if(!n) return;
+  document.getElementById('news-editor').outerHTML=newsEditorHTML(n);
+  bindAdmFileInputs();
+  document.getElementById('news-editor')?.scrollIntoView({behavior:'smooth'});
+}
+function saveNews(id){
+  const uid=S._nwImgUid;
+  const imgVal=getImgValByUid(uid);
+  const data={title:v('nw-title'),tag:v('nw-tag'),date:v('nw-date'),excerpt:v('nw-excerpt'),body:v('nw-body'),img:imgVal||''};
+  if(!data.title){toast('Введите заголовок','e');return;}
+  if(!data.excerpt){toast('Введите краткое описание','e');return;}
+  if(id){const n=S.news.find(x=>x.id===id);if(n) Object.assign(n,data);}
+  else{data.id=Date.now();S.news.unshift(data);}
+  saveAll();toast('Сохранено','s');renderAdm();
+}
+function delNews(id){
+  const i=S.news.findIndex(x=>x.id===id);
+  if(i>=0){S.news.splice(i,1);saveAll();toast('Удалено');renderAdm();}
+}
+
+/* ══════════════════════════════════
+   VIDEO PLAYER
+══════════════════════════════════ */
+function extractYtId(url){
+  if(!url) return null;
+  const m=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/))([A-Za-z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+
+function buildVmEpNav(activeId,list){
+  return list.map(ep=>{
+    const hasVid=!!(ep.videoUrl);
+    return `<button class="vm-ep-btn ${ep.id===activeId?'on':''} ${hasVid?'':'disabled'}"
+      style="${hasVid?'':'opacity:.4;cursor:default'}"
+      onclick="${hasVid?`switchVmEp(${ep.id},${JSON.stringify(list.map(x=>x.id))})`:''}">${ep.type==='film'?ep.t:`Серия ${ep.n}`}</button>`;
+  }).join('');
+}
+
+function openVideoModal(epId){
+  // find episode in both tv and films
+  const allEps=[...S.tv,...S.films];
+  const ep=allEps.find(x=>x.id===epId); if(!ep) return;
+  const sameList=ep.type==='film'?S.films:S.tv;
+  const ytId=extractYtId(ep.videoUrl||'');
+  const label=ep.type==='film'?ep.t:`Серия ${ep.n}: ${ep.t}`;
+
+  document.getElementById('vmTitle').textContent=label;
+  const frame=document.getElementById('vmFrame');
+  const noVid=document.getElementById('vmNoVideo');
+  if(ytId){
+    frame.src=`https://www.youtube.com/embed/${ytId}?autoplay=1&modestbranding=1&rel=0&iv_load_policy=3`;
+    frame.style.display='block';
+    noVid.style.display='none';
+  } else {
+    frame.src='';
+    frame.style.display='none';
+    noVid.style.display='flex';
+  }
+  document.getElementById('vmEpNav').innerHTML=buildVmEpNav(epId,sameList);
+  document.getElementById('videoModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function switchVmEp(epId){
+  openVideoModal(epId);
+}
+
+function closeVideoModal(){
+  document.getElementById('videoModal').classList.remove('open');
+  document.getElementById('vmFrame').src='';
+  document.body.style.overflow='';
+}
+
+/* ══════════════════════════════════
+   UTILS
+══════════════════════════════════ */
+function v(id){ const el=document.getElementById(id); return el?el.value.trim():''; }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function openLB(src){ document.getElementById('lb-img').src=src; document.getElementById('lb').classList.add('open'); }
+function closeLB(){ document.getElementById('lb').classList.remove('open'); }
+function toast(msg,type='i'){
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;el.textContent=msg;
+  document.getElementById('ta').appendChild(el);
+  setTimeout(()=>el.style.opacity='0',2700);
+  setTimeout(()=>el.remove(),3000);
+}
+
+/* ══════════════════════════════════
+   KEYBOARD
+══════════════════════════════════ */
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();openSearch();}
+  if(e.key==='Escape'){closeSearch();closeLB();closeAuthModal();closeMob();closeSettings();closeVideoModal();}
+});
+document.getElementById('auth-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+// Close settings on outside click
+document.addEventListener('click',e=>{
+  const sp=document.getElementById('settings-panel');
+  const sb=document.querySelector('.settings-btn');
+  if(sp.classList.contains('open')&&!sp.contains(e.target)&&!sb.contains(e.target)) closeSettings();
+});
+
+/* ══════════════════════════════════
+   INIT
+══════════════════════════════════ */
+applyTheme(S.theme);
+applyAccent(S.accent);
+// Migrate existing data: ensure videoUrl field exists
+S.tv.forEach(ep=>{ if(ep.videoUrl===undefined) ep.videoUrl=''; });
+S.films.forEach(ep=>{ if(ep.videoUrl===undefined) ep.videoUrl=''; });
+go('home');
+</script>
+</body>
+</html>
